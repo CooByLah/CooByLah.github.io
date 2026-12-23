@@ -183,3 +183,14 @@ button.btn.primary { background: var(--accent); }
 .ref code { font-size: .76rem; color: var(--text); opacity: .75; }
 
 :root { color-scheme: dark; }
+
+/* scrollbar tipis dan gelap */
+* { scrollbar-width: thin; scrollbar-color: #2f3b55 transparent; }
+.menu-pop { position: absolute; z-index: 50; max-height: 264px; overflow-y: auto; overscroll-behavior: contain; background: #0c1222; border: 1px solid #2f3b55; border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.55); padding: 5px; }
+.menu-pop .opt { cursor: pointer; border-radius: 7px; padding: 5px 10px; }
+.menu-pop .opt b { display: block; font-weight: 500; font-size: .86rem; overflow-wrap: anywhere; }
+.menu-pop .opt small { display: block; color: var(--muted); font-size: .74rem; line-height: 1.35; }
+.menu-pop .opt:hover, .menu-pop .opt.on { background: rgba(95,211,138,.14); }
+.menu-pop .opt:hover b, .menu-pop .opt.on b { color: var(--accent); }
+.menu-pop .more { color: var(--muted); font-size: .76rem; padding: 6px 10px; }
+.tool input.combo { padding-right: 24px; background-image: linear-gradient(45deg, transparent 50%, #6f7c96 50%), linear-gradient(135deg, #6f7c96 50%, transparent 50%); background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }

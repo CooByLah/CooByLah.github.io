@@ -8,8 +8,9 @@ const lines = v => String(v).split('\n').map(l => l.trim()).filter(Boolean);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 // ---- daftar saran untuk kolom ketik-cari ----
+const OPTIONS = {};
 function datalist(id, rows) {
-  document.body.append(el('datalist', { id }, ...rows.map(r => Array.isArray(r) ? el('option', { value: r[0], label: r[2] || '' }) : el('option', { value: r }))));
+  OPTIONS[id] = rows.map(r => Array.isArray(r) ? [r[0], r[2] || ''] : [r, '']);
 }
 datalist('dl-mechanic', D.mechanics);
 datalist('dl-condition', D.conditions);
@@ -23,6 +24,66 @@ datalist('dl-material', ['NETHERITE_SWORD', 'NETHERITE_AXE', 'NETHERITE_PICKAXE'
 datalist('dl-entity', ['ZOMBIE', 'SKELETON', 'WITHER_SKELETON', 'HUSK', 'DROWNED', 'STRAY', 'SPIDER', 'CAVE_SPIDER', 'CREEPER', 'ENDERMAN', 'BLAZE', 'GHAST', 'PIGLIN_BRUTE', 'VINDICATOR', 'EVOKER', 'PILLAGER', 'RAVAGER', 'IRON_GOLEM', 'WARDEN', 'PHANTOM', 'VEX', 'WOLF', 'ARMOR_STAND', 'PLAYER']);
 datalist('dl-enchant', ['sharpness', 'smite', 'bane_of_arthropods', 'fire_aspect', 'knockback', 'looting', 'sweeping_edge', 'unbreaking', 'mending', 'efficiency', 'fortune', 'silk_touch', 'protection', 'fire_protection', 'blast_protection', 'projectile_protection', 'thorns', 'feather_falling', 'power', 'punch', 'flame', 'infinity', 'density', 'breach', 'wind_burst']);
 
+// ---- dropdown pencarian (pengganti daftar bawaan browser) ----
+const pop = el('div', { className: 'menu-pop', hidden: true });
+document.body.append(pop);
+let owner = null, active = -1, matches = [];
+const LIMIT = 80;
+
+function openMenu(input, filter) {
+  owner = input;
+  const term = filter.trim().toLowerCase();
+  const all = OPTIONS[input.dataset.list];
+  // yang diawali teks ketikan muncul lebih dulu
+  matches = term ? [...all.filter(o => o[0].toLowerCase().startsWith(term)), ...all.filter(o => !o[0].toLowerCase().startsWith(term) && o[0].toLowerCase().includes(term))] : all;
+  active = -1;
+  pop.replaceChildren(...matches.slice(0, LIMIT).map(([value, note], i) => {
+    const item = el('div', { className: 'opt' }, el('b', { textContent: value }), ...(note ? [el('small', { textContent: note })] : []));
+    item.addEventListener('mousedown', e => { e.preventDefault(); pick(i); });
+    return item;
+  }));
+  if (matches.length > LIMIT) pop.append(el('div', { className: 'more', textContent: '+' + (matches.length - LIMIT) + ' …' }));
+  pop.hidden = !matches.length;
+  pop.scrollTop = 0;
+  place();
+}
+function place() {
+  if (pop.hidden || !owner) return;
+  const r = owner.getBoundingClientRect();
+  const width = Math.min(Math.max(r.width, 270), document.documentElement.clientWidth - 16);
+  pop.style.width = width + 'px';
+  pop.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - width - 8)) + window.scrollX + 'px';
+  // buka ke atas kalau ruang di bawah sempit
+  const up = window.innerHeight - r.bottom < 280 && r.top > window.innerHeight - r.bottom;
+  pop.style.top = (up ? r.top - pop.offsetHeight - 4 : r.bottom + 4) + window.scrollY + 'px';
+}
+function closeMenu() { pop.hidden = true; owner = null; }
+function pick(i) {
+  const input = owner;
+  if (!input || !matches[i]) return;
+  input.value = matches[i][0];
+  closeMenu();
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  closeMenu();
+}
+const isCombo = node => node instanceof HTMLInputElement && node.dataset.list;
+document.addEventListener('focusin', e => { if (isCombo(e.target)) openMenu(e.target, ''); });
+document.addEventListener('click', e => { if (isCombo(e.target) && pop.hidden) openMenu(e.target, ''); });
+document.addEventListener('focusout', e => { if (e.target === owner) closeMenu(); });
+document.addEventListener('input', e => { if (isCombo(e.target) && document.activeElement === e.target) openMenu(e.target, e.target.value); });
+document.addEventListener('keydown', e => {
+  if (pop.hidden) return;
+  const shown = pop.querySelectorAll('.opt');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    active = (active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length;
+    shown.forEach((o, i) => o.classList.toggle('on', i === active));
+    shown[active].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') { e.preventDefault(); pick(active < 0 ? 0 : active); }
+  else if (e.key === 'Escape' || e.key === 'Tab') closeMenu();
+});
+window.addEventListener('resize', place);
+
 // ---- kolom isian ----
 function control([name, label, type, value = '', extra = {}]) {
   let input;
@@ -32,7 +93,7 @@ function control([name, label, type, value = '', extra = {}]) {
   else {
     input = el('input', { name, type: type === 'number' ? 'number' : 'text', value });
     if (type === 'number') input.step = 'any';
-    if (extra.list) input.setAttribute('list', extra.list);
+    if (extra.list) { input.dataset.list = extra.list; input.classList.add('combo'); }
     input.autocomplete = 'off';
   }
   if (extra.placeholder) input.placeholder = extra.placeholder;
