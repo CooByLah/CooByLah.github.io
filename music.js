@@ -1,10 +1,25 @@
-// Musik santai buatan sendiri, disintesis di browser (tanpa file lagu).
+// Pemutar musik: semua lagu buatan sendiri, disintesis di browser (tanpa file lagu).
 (() => {
-  const BEAT = 60 / 64, BAR = BEAT * 4;
-  // akor: bass + tiga nada pad, dalam nomor MIDI
-  const CHORDS = [[48, 64, 67, 71], [45, 60, 64, 67], [41, 60, 64, 69], [43, 59, 62, 67],
-    [48, 64, 67, 74], [40, 59, 62, 67], [41, 57, 60, 64], [43, 59, 62, 65]];
-  const MELODY = [72, 74, 76, 79, 81, 84]; // pentatonik mayor, jadi selalu enak di akor mana pun
+  // chords: [bass, tiga nada pad] dalam nomor MIDI; melody pentatonik supaya selalu selaras
+  const TRACKS = [
+    { name: 'Night Village', bpm: 64, cutoff: 2600, lead: 'triangle', chance: 0.45, arp: 2,
+      chords: [[48, 64, 67, 71], [45, 60, 64, 67], [41, 60, 64, 69], [43, 59, 62, 67], [48, 64, 67, 74], [40, 59, 62, 67], [41, 57, 60, 64], [43, 59, 62, 65]],
+      melody: [72, 74, 76, 79, 81, 84] },
+    { name: 'Morning Meadow', bpm: 88, cutoff: 3800, lead: 'triangle', chance: 0.65, arp: 1,
+      chords: [[43, 62, 67, 71], [50, 62, 66, 69], [40, 59, 64, 67], [48, 60, 64, 67]],
+      melody: [74, 76, 79, 81, 83, 86] },
+    { name: 'Rainy Cave', bpm: 54, cutoff: 1500, lead: 'sine', chance: 0.3, arp: 2, rain: true,
+      chords: [[45, 60, 64, 69], [41, 60, 65, 69], [38, 57, 62, 65], [40, 59, 64, 67]],
+      melody: [69, 72, 74, 76, 79, 81] },
+    { name: 'Snow Peak', bpm: 60, cutoff: 5000, lead: 'sine', chance: 0.55, arp: 1, bell: true,
+      chords: [[50, 62, 66, 73], [47, 62, 66, 69], [43, 59, 62, 66], [45, 61, 64, 69]],
+      melody: [86, 88, 90, 93, 95] },
+    { name: 'Campfire', bpm: 76, cutoff: 2200, lead: 'triangle', chance: 0.35, arp: 1, arpBoth: true,
+      chords: [[41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62], [45, 57, 60, 64]],
+      melody: [69, 72, 74, 77, 79] }
+  ];
+  const BARS_PER_TRACK = 40; // lalu lanjut ke lagu berikutnya
+  const beatOf = t => 60 / t.bpm, barOf = t => beatOf(t) * 4;
   const freq = n => 440 * Math.pow(2, (n - 69) / 12);
 
   function voice(ctx, out, note, at, length, type, peak, attack) {
@@ -19,79 +34,157 @@
     osc.stop(at + length + 0.1);
   }
 
-  function chain(ctx) {
-    const master = ctx.createGain(), soft = ctx.createBiquadFilter(), echo = ctx.createDelay(2), back = ctx.createGain();
+  // jalur suara satu lagu; dibuang saat lagu diganti supaya nada lama tidak menumpuk
+  function chain(ctx, dest, track) {
+    const bus = ctx.createGain(), soft = ctx.createBiquadFilter(), echo = ctx.createDelay(2), back = ctx.createGain();
     soft.type = 'lowpass';
-    soft.frequency.value = 2600;
-    echo.delayTime.value = BEAT * 0.75;
+    soft.frequency.value = track.cutoff;
+    echo.delayTime.value = beatOf(track) * 0.75;
     back.gain.value = 0.32;
-    soft.connect(master);
+    soft.connect(bus);
     soft.connect(echo).connect(back).connect(echo);
-    back.connect(master);
-    master.connect(ctx.destination);
-    return { input: soft, master };
+    back.connect(bus);
+    bus.connect(dest);
+    let rain;
+    if (track.rain) {
+      const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const filter = ctx.createBiquadFilter(), level = ctx.createGain();
+      rain = ctx.createBufferSource();
+      rain.buffer = noise;
+      rain.loop = true;
+      filter.type = 'lowpass';
+      filter.frequency.value = 900;
+      level.gain.value = 0.02;
+      rain.connect(filter).connect(level).connect(bus);
+      rain.start();
+    }
+    return { input: soft, bus, rain };
   }
 
-  function playBar(ctx, out, bar, at) {
-    const [bass, ...pad] = CHORDS[bar % CHORDS.length];
+  function playBar(ctx, out, track, bar, at) {
+    const BEAT = beatOf(track), BAR = BEAT * 4;
+    const [bass, ...pad] = track.chords[bar % track.chords.length];
     voice(ctx, out, bass, at, BAR * 1.1, 'sine', 0.16, 0.12);
     pad.forEach((n, i) => voice(ctx, out, n, at + i * 0.04, BAR * 1.25, 'sine', 0.045, 1.1));
     for (let beat = 0; beat < 4; beat++) {
-      if (beat % 2) voice(ctx, out, pad[(bar + beat) % pad.length] + 12, at + beat * BEAT, BEAT * 1.6, 'triangle', 0.028, 0.02);
-      if (Math.random() < 0.45) voice(ctx, out, MELODY[Math.floor(Math.random() * MELODY.length)], at + beat * BEAT + (Math.random() < 0.3 ? BEAT / 2 : 0), BEAT * 2.2, 'triangle', 0.05, 0.015);
+      const t = at + beat * BEAT;
+      if (track.arpBoth || beat % track.arp === 0) voice(ctx, out, pad[(bar + beat) % pad.length] + 12, t + (track.arpBoth ? BEAT / 2 : 0), BEAT * 1.6, 'triangle', 0.028, 0.02);
+      if (Math.random() < track.chance) {
+        const note = track.melody[Math.floor(Math.random() * track.melody.length)], when = t + (Math.random() < 0.3 ? BEAT / 2 : 0);
+        voice(ctx, out, note, when, BEAT * 2.2, track.lead, 0.05, 0.015);
+        if (track.bell) voice(ctx, out, note + 12, when, BEAT, 'sine', 0.012, 0.005);
+      }
     }
   }
-  window.ambientMusic = { chain, playBar, BAR };
+  window.ambientMusic = { TRACKS, chain, playBar, barOf };
 
-  let ctx, out, timer, next = 0, bar = 0;
-  const wanted = () => localStorage.getItem('music') !== 'off';
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'music-toggle';
-  const label = () => {
-    const on = ctx && ctx.state === 'running' && wanted();
-    button.textContent = on ? '♫' : '♪';
-    button.classList.toggle('off', !on);
-    button.title = button.ariaLabel = on ? 'Music on. Click to mute.' : 'Music off. Click to play.';
-  };
+  // ---- pemutar ----
+  const save = (k, v) => localStorage.setItem(k, v);
+  let index = Math.min(Math.max(0, parseInt(localStorage.getItem('musicTrack'), 10) || 0), TRACKS.length - 1);
+  let volume = localStorage.getItem('musicVolume') === null ? 60 : Math.min(100, Math.max(0, Number(localStorage.getItem('musicVolume')) || 0));
+  let ctx, master, session, timer, next = 0, bar = 0, playing = false;
+  const level = () => volume / 100 * 2.2;
+
+  const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const btn = (text, title, run) => { const b = make('button', { type: 'button', textContent: text, title, ariaLabel: title }); b.addEventListener('click', run); return b; };
+
+  // jalan = benar-benar bersuara (browser bisa menahan audio sampai ada klik)
+  const audible = () => playing && ctx && ctx.state === 'running';
   const schedule = () => {
-    while (next < ctx.currentTime + 1.5) { playBar(ctx, out.input, bar++, next); next += BAR; }
+    while (next < ctx.currentTime + 1.5) {
+      if (bar >= BARS_PER_TRACK) return select(index + 1);
+      playBar(ctx, session.input, TRACKS[index], bar++, next);
+      sessionStorage.setItem('musicBar', bar - 1);
+      next += barOf(TRACKS[index]);
+    }
   };
-  function start() {
+  function drop() {
+    clearInterval(timer);
+    if (!session) return;
+    const old = session;
+    session = null;
+    old.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.1);
+    setTimeout(() => { if (old.rain) old.rain.stop(); old.bus.disconnect(); }, 700);
+  }
+  function play(from = 0) {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      out = chain(ctx);
-      ctx.onstatechange = label;
+      master = ctx.createGain();
+      master.gain.value = level();
+      master.connect(ctx.destination);
+      ctx.onstatechange = paint;
     }
     ctx.resume();
-    out.master.gain.cancelScheduledValues(ctx.currentTime);
-    out.master.gain.setValueAtTime(0.0001, ctx.currentTime);
-    out.master.gain.linearRampToValueAtTime(1.4, ctx.currentTime + 2);
-    if (!timer) { next = ctx.currentTime + 0.1; schedule(); timer = setInterval(schedule, 400); }
-    label();
+    drop();
+    session = chain(ctx, master, TRACKS[index]);
+    session.bus.gain.setValueAtTime(0.0001, ctx.currentTime);
+    session.bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 1.2);
+    bar = from;
+    next = ctx.currentTime + 0.1;
+    playing = true;
+    sessionStorage.setItem('musicLive', '1');
+    schedule();
+    timer = setInterval(schedule, 400);
+    paint();
   }
   function stop() {
-    clearInterval(timer);
-    timer = null;
-    if (ctx) ctx.suspend();
-    label();
+    playing = false;
+    sessionStorage.removeItem('musicLive');
+    if (ctx) drop();
+    paint();
   }
-  button.addEventListener('click', () => {
-    const playing = timer && ctx.state === 'running';
-    localStorage.setItem('music', playing ? 'off' : 'on');
-    playing ? stop() : start();
+  function select(i) {
+    index = (i + TRACKS.length) % TRACKS.length;
+    save('musicTrack', index);
+    playing ? play() : paint();
+  }
+  const start = () => { save('music', 'on'); play(); };
+
+  // ---- tampilan ----
+  const title = make('b', { className: 'music-title' });
+  const playButton = btn('▶', 'Play', () => { if (audible()) { save('music', 'off'); stop(); } else start(); });
+  const slider = make('input', { type: 'range', min: 0, max: 100, value: volume, ariaLabel: 'Volume' });
+  const amount = make('small');
+  slider.addEventListener('input', () => {
+    volume = Number(slider.value);
+    save('musicVolume', volume);
+    if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
+    paint();
   });
-  // mulai pada sentuhan pertama, kecuali pengunjung pernah mematikannya
-  const first = e => {
-    if (e.target === button) return;
-    document.removeEventListener('pointerdown', first);
-    document.removeEventListener('keydown', first);
-    if (wanted()) start();
+  const list = make('ol', {}, ...TRACKS.map((t, i) => make('li', {}, btn(t.name, 'Play ' + t.name, () => { index = i; save('musicTrack', i); start(); }))));
+  const panel = make('div', { className: 'music-panel', hidden: true },
+    make('header', {}, make('span', { textContent: 'Playlist' }), title),
+    make('div', { className: 'music-controls' }, btn('⏮', 'Previous', () => select(index - 1)), playButton, btn('⏭', 'Next', () => select(index + 1))),
+    make('label', {}, make('span', { textContent: 'Volume' }), slider, amount),
+    list);
+  const toggle = btn('♫', 'Music player', () => { panel.hidden = !panel.hidden; });
+  toggle.className = 'music-toggle';
+  const box = make('div', { className: 'music-box' }, panel, toggle);
+
+  function paint() {
+    const on = audible();
+    title.textContent = TRACKS[index].name;
+    playButton.textContent = on ? '■' : '▶';
+    playButton.title = playButton.ariaLabel = on ? 'Stop' : 'Play';
+    amount.textContent = volume + '%';
+    toggle.classList.toggle('off', !on);
+    [...list.children].forEach((li, i) => li.classList.toggle('on', i === index));
+  }
+
+  // mulai atau bangunkan pada sentuhan di luar pemutar, kecuali pengunjung pernah menekan stop
+  const wake = e => {
+    if (box.contains(e.target) || localStorage.getItem('music') === 'off') return;
+    if (!playing) play();
+    else if (ctx.state !== 'running' && !document.hidden) ctx.resume();
   };
-  document.addEventListener('pointerdown', first);
-  document.addEventListener('keydown', first);
+  document.addEventListener('pointerdown', wake);
+  document.addEventListener('keydown', wake);
+  document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) panel.hidden = true; });
   // diam saat tab disembunyikan
-  document.addEventListener('visibilitychange', () => { if (ctx && timer) document.hidden ? ctx.suspend() : ctx.resume(); });
-  label();
-  document.body.appendChild(button);
+  document.addEventListener('visibilitychange', () => { if (ctx && playing) document.hidden ? ctx.suspend() : ctx.resume(); });
+  paint();
+  document.body.appendChild(box);
+  // pindah halaman (mis. ke Tools): langsung lanjut tanpa menunggu klik
+  if (sessionStorage.getItem('musicLive') && localStorage.getItem('music') !== 'off') play(parseInt(sessionStorage.getItem('musicBar'), 10) || 0);
 })();
