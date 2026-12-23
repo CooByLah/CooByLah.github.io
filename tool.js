@@ -192,6 +192,15 @@ const conditionRows = (label, add) => ({ label, add, hint: optionHint('condition
   ['condition', 'condition', 'text', '', { list: 'dl-condition' }], ['options', 'options', 'text', ''], ['value', 'value', 'select', 'true', { options: ['true', 'false', 'cancel'] }]
 ] });
 
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const titleCase = s => String(s).toLowerCase().replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+const enchantLines = list => list.filter(e => e.enchant).map(e => '&7' + titleCase(e.enchant) + ' ' + (ROMAN[num(e.level)] || e.level));
+const vanillaLines = material => {
+  const stats = vanillaStats(material);
+  return stats.length ? ['', '&7When ' + (/HELMET|CHESTPLATE|LEGGINGS|BOOTS/i.test(material) ? 'Equipped' : 'in Main Hand') + ':', ...stats.map(s => { const [name, n] = s.split(': '); return '&2 ' + n + ' ' + name; })] : [];
+};
+const idLine = material => '&8minecraft:' + material.toLowerCase();
+
 // ---- definisi tiap generator ----
 const TOOLS = {
   item: {
@@ -244,9 +253,9 @@ const TOOLS = {
       const title = s => s.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
       return [v.name, '', ...v.lore.split('\n').map(l => '&7' + l), '',
         ...v.stats.filter(s => s.stat && s.value !== '').map(s => /^true$/i.test(s.value) ? '&9' + title(s.stat) : '&a' + title(s.stat) + ': ' + s.value),
-        ...v.enchants.filter(e => e.enchant).map(e => '&9' + title(e.enchant) + ' ' + e.level),
+        ...enchantLines(v.enchants),
         ...v.abilities.filter(a => a.ability).flatMap(a => ['', '&6Ability: ' + title(a.ability.toLowerCase()) + ' &e(' + a.mode.replace(/_/g, ' ') + ')', ...(a.cooldown ? ['&8Cooldown: ' + a.cooldown + 's'] : [])]),
-        ...(vanillaStats(v.material).length ? ['', '&8Vanilla ' + v.material.toLowerCase() + ':', ...vanillaStats(v.material).map(s => '&8 ' + s)] : [])];
+        ...vanillaLines(v.material), idLine(v.material)];
     },
     presets: {
       'Flame Blade': { id: 'FLAME_BLADE', type: 'SWORD', material: 'NETHERITE_SWORD', name: '&c&lFlame Blade', lore: '&7Forged in fire.\n&6Legendary',
@@ -365,7 +374,7 @@ const TOOLS = {
       if (num(v.cmd)) out.push('    custom_model_data: ' + Math.round(num(v.cmd)));
       return out.join('\n');
     },
-    preview(v) { return [v.name, '', ...lines(v.lore).map(l => '&7' + l), '&8' + v.material]; },
+    preview(v) { return [v.name, ...lines(v.lore).map(l => '&7' + l), idLine(v.material)]; },
     presets: {
       'Sword': { id: 'flame_blade', material: 'NETHERITE_SWORD', name: '<red>Flame Blade', texture: 'mypack:item/flame_blade', parent: 'item/handheld', slot: 'none' },
       'Hat': { id: 'star_crown', material: 'PAPER', name: '<yellow>Star Crown', model: 'mypack:item/star_crown', slot: 'HEAD', stack: 1 }
@@ -378,7 +387,7 @@ const mcid = (v, fallback) => String(v).trim().toLowerCase().replace(/^minecraft
 const SELECTORS = ['@p', '@s', '@a', '@r'];
 datalist('dl-attribute', ['attack_damage', 'attack_speed', 'max_health', 'movement_speed', 'armor', 'armor_toughness', 'knockback_resistance', 'attack_knockback', 'block_interaction_range', 'entity_interaction_range', 'scale', 'jump_strength', 'safe_fall_distance', 'step_height', 'gravity', 'luck', 'mining_efficiency', 'sweeping_damage_ratio']);
 datalist('dl-effect', ['speed', 'haste', 'strength', 'regeneration', 'resistance', 'fire_resistance', 'water_breathing', 'night_vision', 'health_boost', 'absorption', 'saturation', 'jump_boost', 'invisibility', 'slow_falling', 'luck', 'conduit_power', 'dolphins_grace', 'hero_of_the_village', 'glowing', 'slowness', 'weakness', 'poison', 'wither', 'blindness', 'levitation']);
-const effectRows = { label: 'Effects', add: '+ Add effect', cols: [['effect', 'effect', 'text', '', { list: 'dl-effect' }], ['level', 'level 1-256', 'number', 1], ['seconds', 'seconds (blank = infinite)', 'number', '']] };
+const effectRows = { label: 'Effects', add: '+ Add effect', cols: [['effect', 'effect', 'text', '', { list: 'dl-effect' }], ['level', 'level 1-256', 'number', 1], ['seconds', 'seconds', 'number', '', { placeholder: '∞ sec' }]] };
 
 Object.assign(TOOLS, {
   give: {
@@ -407,8 +416,8 @@ Object.assign(TOOLS, {
       return '/give ' + v.selector + ' ' + mcid(v.material, 'stone') + (parts.length ? '[' + parts.join(',') + ']' : '') + ' ' + Math.max(1, Math.round(num(v.count) || 1));
     },
     preview(v) {
-      return [v.name, '', ...lines(v.lore).map(l => '&7' + l), '', ...v.enchants.filter(e => e.enchant).map(e => '&9' + e.enchant.replace(/_/g, ' ') + ' ' + e.level),
-        ...v.attributes.filter(a => a.attribute && a.amount !== '').map(a => '&a+' + a.amount + ' ' + a.attribute.replace(/_/g, ' ')), ...(v.unbreakable ? ['&9Unbreakable'] : [])];
+      return [v.name, ...enchantLines(v.enchants), ...lines(v.lore).map(l => '&7' + l), '',
+        ...v.attributes.filter(a => a.attribute && a.amount !== '').map(a => '&9+' + a.amount + ' ' + titleCase(a.attribute)), ...(v.unbreakable ? ['&9Unbreakable'] : []), idLine(v.material)];
     },
     presets: {
       'God Sword': { selector: '@p', material: 'NETHERITE_SWORD', name: '<gradient:#ff5555:#ffaa00><bold>God Sword</gradient>', lore: '&7Forged by an operator.', unbreakable: true,
@@ -542,31 +551,57 @@ const stage = el('div', { className: 'stage' });
 preview.before(stage);
 const BAR = { RED: '#e5484d', PURPLE: '#a855f7', BLUE: '#3b82f6', GREEN: '#22c55e', YELLOW: '#eab308', PINK: '#ec4899', WHITE: '#e5e7eb' };
 
+function itemIcon(material) {
+  const id = material.trim().toLowerCase().replace(/^minecraft:/, '');
+  const url = ASSETS + 'item/' + (id === 'crossbow' ? 'crossbow_standby' : id) + '.png';
+  const img = el('img', { className: 'icon', src: url, alt: id });
+  img.onerror = () => { const c = el('canvas', { className: 'icon' }); drawItem(painter(c, 16, 16), material); img.replaceWith(c); };
+  return { img, url };
+}
+
+function inventory(v) {
+  const { img, url } = itemIcon(v.material);
+  const full = el('div', { className: 'slot full' }, img);
+  if ((v.enchants && v.enchants.some(e => e.enchant)) || v.glint) {
+    const glint = el('i', { className: 'glint' });
+    glint.style.webkitMaskImage = glint.style.maskImage = 'url("' + url + '")';
+    full.append(glint);
+  }
+  if (num(v.count) > 1) full.append(el('b', { textContent: Math.round(num(v.count)) }));
+  const slots = Array.from({ length: 27 }, (_, i) => i === 11 ? full : el('div', { className: 'slot' }));
+  return el('div', { className: 'inv' }, el('span', { textContent: 'Inventory' }), el('div', { className: 'grid9' }, ...slots),
+    el('div', { className: 'grid9 hotbar' }, ...Array.from({ length: 9 }, () => el('div', { className: 'slot' }))));
+}
+
+let drawn = '';
 function showStage(v) {
   stage.hidden = tab === 'skill' || tab === 'effect';
   if (stage.hidden) return;
   if (tab !== 'mob' && tab !== 'summon') {
-    const canvas = el('canvas', { className: 'icon' });
-    drawItem(painter(canvas, 16, 16), v.material);
-    const glint = v.enchants && v.enchants.some(e => e.enchant);
     stage.className = 'stage item';
-    stage.replaceChildren(el('div', { className: 'slot' + (glint ? ' glint' : '') }, canvas),
-      el('div', {}, mcLine(v.name || v.id), el('small', { textContent: v.material.toUpperCase() })));
+    stage.replaceChildren(inventory(v));
+    drawn = '';
     return;
   }
   // "ITEM SLOT" per baris
   const equip = {};
   for (const line of lines(v.equip)) { const [item, slot = 'HAND'] = line.split(/\s+/); equip[slot.toUpperCase()] = item.toUpperCase(); }
-  const canvas = el('canvas', { className: 'mobfig' });
-  drawMob(canvas, v.type, equip);
   const parts = [];
-  if (v.bar) {
+  if (v.bar || tab === 'summon') {
     const fill = el('i');
-    fill.style.background = BAR[v.color] || BAR.RED;
+    fill.style.background = BAR[v.color] || BAR.PURPLE;
     parts.push(el('div', { className: 'bossbar' }, mcLine(v.name), el('div', {}, fill)));
   }
+  const key = JSON.stringify([v.type, equip]);
+  let canvas = stage.querySelector('canvas.mobfig');
+  if (!canvas || key !== drawn) {
+    drawn = key;
+    canvas = el('canvas', { className: 'mobfig', width: 380, height: 320, title: 'Drag to rotate' });
+    const target = canvas;
+    showMob3D(target, v.type, equip).then(ok => { if (!ok) { drawMob(target, v.type, equip); target.classList.add('flat'); } });
+  }
   parts.push(el('div', { className: 'nametag' }, mcLine(v.name)), canvas,
-    el('div', { className: 'mobstats' }, ...[['#ff6b6b', '♥ ' + num(v.health)], ['#ffb454', '⚔ ' + num(v.damage)], ['#8ab4ff', '⛨ ' + num(v.armor)]].map(([c, text]) => {
+    el('div', { className: 'mobstats' }, ...[['#ff6b6b', '❤ ' + num(v.health)], ['#ffb454', '⚔ ' + num(v.damage)], ['#8ab4ff', '⛨ ' + num(v.armor)]].map(([c, text]) => {
       const s = el('span', { textContent: text }); s.style.color = c; return s;
     })));
   stage.className = 'stage mob';
@@ -579,7 +614,9 @@ function render() {
   out.textContent = tool.yaml(v);
   preview.replaceChildren(...tool.preview(v).map(mcLine));
   showStage(v);
-  document.getElementById('filename').textContent = tool.file(v) + (tool.command && out.textContent.length > 256 ? ' (' + out.textContent.length + ' chars: use a command block)' : '');
+  const commands = out.textContent.split('\n'), longest = Math.max(...commands.map(c => c.length));
+  const note = !tool.command ? '' : commands.length > 1 ? ' (' + commands.length + ' commands: one per command block)' : longest > 256 ? ' (' + longest + ' chars: use a command block)' : '';
+  document.getElementById('filename').textContent = tool.file(v) + note;
   out.classList.toggle('wrap', !!tool.command);
 }
 
