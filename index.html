@@ -4,40 +4,68 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CooByLah - Minecraft Plugin Developer</title>
-  <meta name="description" content="Freelance Minecraft plugin developer (Java, Paper). Farming, NPC workers, ranching, economy and pet systems.">
+  <meta name="description" content="Freelance Minecraft developer: Java/Paper plugins and resource pack integration with Nexo, ItemsAdder and Oraxen.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="#top">CooByLah</a>
-    <nav>
-      <a href="#about">About</a>
-      <a href="#projects">Projects</a>
-      <a href="#contact">Contact</a>
-    </nav>
+    <div class="nav-inner">
+      <a class="brand" href="#home">CooByLah</a>
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+      <nav class="menu">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#projects">Projects</a>
+        <a href="#resourcepacks">Resource Packs</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
   </header>
 
-  <main id="top">
-    <section class="hero">
+
+  <main>
+    <section class="hero" data-page="home">
       <p class="tag">Available for freelance work &middot; GMT+7</p>
       <h1>Minecraft Plugin Developer</h1>
-      <p class="lead">I build custom gameplay systems for Paper servers in Java: farming, NPC workers, ranching, banking and pets.</p>
+      <p class="lead">I build custom gameplay systems for Paper servers in Java and set up resource pack content with Nexo, ItemsAdder and Oraxen.</p>
       <div class="actions">
         <a class="btn primary" href="#projects">View projects</a>
         <a class="btn" href="#contact">Contact me</a>
       </div>
     </section>
 
-    <section id="about">
-      <h2>About</h2>
-      <p>I have 4 years of experience with Minecraft servers and started coding in Java in 2025. I like turning server ideas into systems that players use every day, with a focus on clear menus, Bedrock support and protection against item duplication.</p>
-      <ul class="chips">
-        <li>Java</li><li>Paper API</li><li>SQLite</li><li>Vault</li><li>PlaceholderAPI</li>
-        <li>MythicMobs</li><li>MMOItems</li><li>Custom GUIs</li><li>YAML config</li><li>Server setup</li>
-      </ul>
+    <section class="stats" data-page="home">
+      <div><b>4</b><span>years with Minecraft servers</span></div>
+      <div><b>2025</b><span>coding Java since</span></div>
+      <div><b>170</b><span>pets in CoobyPets</span></div>
+      <div><b>38</b><span>fruit trees in CoobyHarvest</span></div>
     </section>
 
-    <section id="projects">
+    <section id="services" data-page="services">
+      <h2>What I can do for your server</h2>
+      <div class="grid">
+        <article class="card"><h3>Custom plugins</h3><p>Gameplay systems written for your server: GUIs, progression, economy and mini features.</p></article>
+        <article class="card"><h3>Resource pack content</h3><p>Items, weapons, tools, armor and furniture set up with Nexo, ItemsAdder or Oraxen.</p></article>
+        <article class="card"><h3>Items and skills</h3><p>MMOItems weapons and sets with MythicMobs and MythicLib skills.</p></article>
+        <article class="card"><h3>Server configuration</h3><p>Menus, shops, scoreboards, kits, rewards and permissions.</p></article>
+        <article class="card"><h3>Bug fixing</h3><p>Reading logs, tracking down plugin conflicts, broken textures and duplication issues.</p></article>
+        <article class="card"><h3>Bedrock friendliness</h3><p>Menus and interactions adjusted so Bedrock players can use them too.</p></article>
+      </div>
+    </section>
+
+    <section id="about" data-page="about">
+      <h2>About</h2>
+      <p>I have 4 years of experience with Minecraft servers and started coding in Java in 2025. I like turning server ideas into systems that players use every day, with a focus on clear menus, Bedrock support and protection against item duplication.</p>
+      <div class="skills">
+        <div><h4>Development</h4><ul class="chips"><li>Java</li><li>Paper API</li><li>SQLite</li><li>YAML</li><li>Custom GUIs</li></ul></div>
+        <div><h4>Resource packs</h4><ul class="chips"><li>Nexo</li><li>ItemsAdder</li><li>Oraxen</li><li>Custom Model Data</li><li>Custom fonts and sounds</li></ul></div>
+        <div><h4>Plugins I work with</h4><ul class="chips"><li>MythicMobs</li><li>MMOItems</li><li>MythicLib</li><li>ModelEngine</li><li>Vault</li><li>PlaceholderAPI</li><li>zMenu</li><li>ShopGUIPlus</li><li>AuraSkills</li></ul></div>
+      </div>
+
+    </section>
+
+    <section id="projects" data-page="projects">
       <h2>Featured projects</h2>
       <div class="grid">
         <article class="card">
@@ -95,7 +123,49 @@
       </div>
     </section>
 
-    <section id="contact">
+    <section id="resourcepacks" data-page="resourcepacks">
+      <h2>Resource packs</h2>
+      <p class="intro">I turn asset packs into working in-game content and keep them working after updates.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Nexo</h3>
+          <ul>
+            <li>Item sets with weapons, tools, armor and cosmetics</li>
+            <li>Custom Model Data planning to avoid ID conflicts</li>
+            <li>External packs, custom sounds and language fixes</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>ItemsAdder</h3>
+          <ul>
+            <li>Item and furniture configuration</li>
+            <li>Packaging content for ItemsAdder users</li>
+            <li>Importing ItemsAdder content into Nexo servers</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Oraxen</h3>
+          <ul>
+            <li>Item configuration and pack setup</li>
+            <li>Oraxen to Nexo conversion</li>
+            <li>Keeping existing Custom Model Data so players' items do not break</li>
+          </ul>
+        </article>
+      </div>
+      <p class="note">My work is configuration and integration. Models and textures remain the work of their original artists.</p>
+    </section>
+
+    <section id="process" data-page="services">
+      <h2>How I work</h2>
+      <ol class="steps">
+        <li><b>Discuss</b><span>You describe the feature and your server setup.</span></li>
+        <li><b>Plan</b><span>We agree on scope, price and timeline.</span></li>
+        <li><b>Build</b><span>I develop it and show you progress.</span></li>
+        <li><b>Test and support</b><span>We test together and I fix what comes up.</span></li>
+      </ol>
+    </section>
+
+    <section id="contact" data-page="contact">
       <h2>Contact</h2>
       <p>Looking for a developer for your server? Send me a message.</p>
       <ul class="contact">
@@ -108,5 +178,6 @@
   </main>
 
   <footer>&copy; 2026 CooByLah</footer>
+  <script src="script.js"></script>
 </body>
 </html>
