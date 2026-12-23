@@ -321,3 +321,9 @@ p.cv { margin-top: 24px; }
 .music-row { display: flex; align-items: center; gap: 8px; }
 .music-hint { padding: 6px 10px; font-size: .8rem; color: #e6e8ee; background: rgba(14,20,34,.95); border: 1px solid var(--accent); border-radius: 8px; }
 .music-hint[hidden] { display: none; }
+.brand { display: inline-flex; align-items: center; font: 700 1.3rem/1 "JetBrains Mono", ui-monospace, Consolas, monospace; color: #e8eef7; white-space: nowrap; }
+.brand:hover { text-decoration: none; }
+.brand b { color: #5fd4ee; }
+.brand i { width: .55em; height: 1.15em; margin-left: .3em; background: #f0a94a; animation: caret 1.1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .brand i { animation: none; } }
