@@ -317,3 +317,4 @@ p.cv { margin-top: 24px; }
 .music-panel ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
 .music-panel li button { width: 100%; padding: 6px 10px; text-align: left; background: transparent; border-color: transparent; }
 .music-panel li.on button { color: var(--accent); background: #111a2c; }
+.music-panel ol { max-height: min(34vh, 260px); overflow-y: auto; scrollbar-width: thin; }

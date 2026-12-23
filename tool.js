@@ -470,13 +470,14 @@ const presetBox = document.querySelector('.presets');
 const tool$ = document.querySelector('.tool');
 const reference = document.querySelector('.reference');
 const forms = {}, groups = {};
-let tab = TOOLS[location.hash.slice(1)] || ['#reference', '#rgb'].includes(location.hash) ? location.hash.slice(1) : 'item';
+const wantedTab = location.hash.split('/')[1];
+let tab = TOOLS[wantedTab] || ['reference', 'rgb'].includes(wantedTab) ? wantedTab : 'item';
 const rgbPanel = document.querySelector('.rgbtool');
 
 for (const [key, tool] of [...Object.entries(TOOLS), ['rgb', { title: 'RGB gradient' }], ['reference', { title: 'Reference' }]]) {
   const button = el('button', { type: 'button', className: 'btn', textContent: tool.title });
   button.dataset.tab = key;
-  button.addEventListener('click', () => { tab = key; history.replaceState(null, '', '#' + key); select(); });
+  button.addEventListener('click', () => { tab = key; history.replaceState(null, '', '#tools/' + key); select(); });
   tabs.append(button);
   if (!tool.fields) continue;
   const grid = el('div', { className: 'fields' }, ...tool.fields.map(field));

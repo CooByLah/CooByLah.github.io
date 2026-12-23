@@ -7,7 +7,7 @@ const pages = [...new Set([...sections].map(s => s.dataset.page))];
 
 function show() {
   if (!sections.length) return;
-  let page = location.hash.slice(1);
+  let page = location.hash.slice(1).split('/')[0]; // #tools/rgb = halaman tools, tab rgb
   if (!pages.includes(page)) page = 'home';
   sections.forEach(s => { s.hidden = s.dataset.page !== page; });
   links.forEach(a => a.classList.toggle('active', a.hash === '#' + page));

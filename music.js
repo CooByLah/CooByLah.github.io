@@ -16,7 +16,25 @@
       melody: [86, 88, 90, 93, 95] },
     { name: 'Campfire', bpm: 76, cutoff: 2200, lead: 'triangle', chance: 0.35, arp: 1, arpBoth: true,
       chords: [[41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62], [45, 57, 60, 64]],
-      melody: [69, 72, 74, 77, 79] }
+      melody: [69, 72, 74, 77, 79] },
+    { name: 'Ocean Drift', bpm: 58, cutoff: 1900, lead: 'sine', chance: 0.4, arp: 1,
+      chords: [[46, 58, 62, 69], [43, 58, 62, 65], [39, 58, 63, 67], [41, 57, 60, 65]],
+      melody: [70, 72, 74, 77, 79, 82] },
+    { name: 'Cherry Blossom', bpm: 72, cutoff: 4200, lead: 'triangle', chance: 0.6, arp: 1, bell: true,
+      chords: [[45, 60, 64, 69], [41, 60, 65, 69], [48, 60, 64, 67], [43, 59, 62, 67]],
+      melody: [76, 77, 81, 83, 84, 88] },
+    { name: 'Desert Caravan', bpm: 92, cutoff: 3000, lead: 'triangle', chance: 0.55, arp: 1, drums: true,
+      chords: [[40, 59, 64, 68], [41, 60, 65, 69], [40, 59, 64, 68], [38, 57, 62, 65]],
+      melody: [76, 77, 80, 81, 83] },
+    { name: 'Village Festival', bpm: 108, cutoff: 4500, lead: 'triangle', chance: 0.75, arp: 1, arpBoth: true, drums: true,
+      chords: [[48, 64, 67, 72], [41, 60, 65, 69], [43, 62, 67, 71], [48, 64, 67, 72]],
+      melody: [72, 74, 76, 79, 81, 84] },
+    { name: 'Nether Glow', bpm: 66, cutoff: 1300, lead: 'sine', chance: 0.3, arp: 2, drums: true,
+      chords: [[38, 57, 62, 65], [39, 58, 63, 67], [36, 55, 60, 63], [37, 56, 61, 65]],
+      melody: [62, 65, 68, 69, 74] },
+    { name: 'End Void', bpm: 46, cutoff: 3400, lead: 'sine', chance: 0.25, arp: 2, bell: true,
+      chords: [[37, 56, 63, 68], [33, 57, 61, 68], [35, 54, 61, 66], [32, 56, 59, 63]],
+      melody: [80, 83, 85, 87, 90] }
   ];
   const BARS_PER_TRACK = 40; // lalu lanjut ke lagu berikutnya
   const beatOf = t => 60 / t.bpm, barOf = t => beatOf(t) * 4;
@@ -32,6 +50,41 @@
     osc.connect(gain).connect(out);
     osc.start(at);
     osc.stop(at + length + 0.1);
+  }
+
+  // nada latar: ditahan penuh selama akor, lalu menyilang dengan akor berikutnya
+  function hold(ctx, out, note, at, length, peak, attack, release) {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.frequency.value = freq(note);
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(peak, at + attack);
+    gain.gain.setValueAtTime(peak, at + length);
+    gain.gain.linearRampToValueAtTime(0, at + length + release);
+    osc.connect(gain).connect(out);
+    osc.start(at);
+    osc.stop(at + length + release + 0.05);
+  }
+
+  function kick(ctx, out, at) {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.frequency.setValueAtTime(110, at);
+    osc.frequency.exponentialRampToValueAtTime(45, at + 0.12);
+    gain.gain.setValueAtTime(0.09, at);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+    osc.connect(gain).connect(out);
+    osc.start(at);
+    osc.stop(at + 0.25);
+  }
+  function hat(ctx, out, at) {
+    const length = Math.floor(ctx.sampleRate * 0.04), buffer = ctx.createBuffer(1, length, ctx.sampleRate), data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const noise = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    noise.buffer = buffer;
+    filter.type = 'highpass';
+    filter.frequency.value = 6000;
+    gain.gain.value = 0.02;
+    noise.connect(filter).connect(gain).connect(out);
+    noise.start(at);
   }
 
   // jalur suara satu lagu; dibuang saat lagu diganti supaya nada lama tidak menumpuk
@@ -65,10 +118,14 @@
   function playBar(ctx, out, track, bar, at) {
     const BEAT = beatOf(track), BAR = BEAT * 4;
     const [bass, ...pad] = track.chords[bar % track.chords.length];
-    voice(ctx, out, bass, at, BAR * 1.1, 'sine', 0.16, 0.12);
-    pad.forEach((n, i) => voice(ctx, out, n, at + i * 0.04, BAR * 1.25, 'sine', 0.045, 1.1));
+    hold(ctx, out, bass, at, BAR, 0.085, 0.3, 0.3);
+    pad.forEach(n => hold(ctx, out, n, at, BAR, 0.03, 0.6, 0.6));
     for (let beat = 0; beat < 4; beat++) {
       const t = at + beat * BEAT;
+      if (track.drums) {
+        if (beat % 2 === 0) kick(ctx, out, t);
+        hat(ctx, out, t + BEAT / 2);
+      }
       if (track.arpBoth || beat % track.arp === 0) voice(ctx, out, pad[(bar + beat) % pad.length] + 12, t + (track.arpBoth ? BEAT / 2 : 0), BEAT * 1.6, 'triangle', 0.028, 0.02);
       if (Math.random() < track.chance) {
         const note = track.melody[Math.floor(Math.random() * track.melody.length)], when = t + (Math.random() < 0.3 ? BEAT / 2 : 0);
