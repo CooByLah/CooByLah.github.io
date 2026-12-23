@@ -6,7 +6,7 @@ const ID = {
   'I build custom gameplay systems for Paper servers in Java and set up resource pack content with Nexo, ItemsAdder and Oraxen.':'Saya membuat sistem gameplay custom untuk server Paper dengan Java dan memasang konten resource pack dengan Nexo, ItemsAdder, dan Oraxen.',
   'Detail-oriented':'Teliti','Friendly':'Ramah','Responsive':'Responsif',
   'View projects':'Lihat proyek','Contact me':'Hubungi saya',
-  'years with Minecraft servers':'tahun di server Minecraft','coding Java since':'coding Java sejak','servers as developer':'server sebagai developer','players on the largest one':'pemain di server terbesar',
+  'years with Minecraft servers':'tahun di server Minecraft','coding Java since':'coding Java sejak','servers as developer':'server sebagai developer','peak players on one server':'pemain terbanyak di satu server',
   'I have 4 years of experience with Minecraft servers and started coding in Java in 2025. I like turning server ideas into systems that players use every day, with a focus on clear menus, Bedrock support and protection against item duplication.':'Saya punya 4 tahun pengalaman di server Minecraft dan mulai coding Java tahun 2025. Saya senang mengubah ide server menjadi sistem yang dipakai pemain setiap hari, dengan fokus pada menu yang jelas, dukungan Bedrock, dan pencegahan duplikasi item.',
   'Development':'Pengembangan','Resource packs':'Resource pack','Plugins I work with':'Plugin yang saya kerjakan','Custom fonts and sounds':'Font dan suara custom','Custom GUIs':'GUI custom',
   'Journey':'Perjalanan','Started with Minecraft servers':'Mulai di server Minecraft','Began working with Minecraft server setup and configuration.':'Mulai mengerjakan setup dan konfigurasi server Minecraft.',
@@ -26,7 +26,7 @@ const ID = {
   'Build':'Pengerjaan','I develop it and show you progress.':'Saya kerjakan dan tunjukkan progresnya.',
   'Test and support':'Tes dan dukungan','We test together and I fix what comes up.':'Kita tes bersama dan saya perbaiki temuannya.',
   'Server experience':'Pengalaman server','2026 – present':'2026 – sekarang','2024 – present':'2024 – sekarang','Developer · In development':'Developer · Tahap pengembangan','Developer · Server now closed':'Developer · Server sudah tutup',
-  'Preparing the server for launch':'Menyiapkan server untuk rilis','Around 100 players on average':'Rata-rata sekitar 100 pemain','Around 500 players':'Sekitar 500 pemain',
+  'Preparing the server for launch':'Menyiapkan server untuk rilis','100–300 players on average, up to 800 at peak (2024)':'Rata-rata 100–300 pemain, puncaknya 800 (2024)','Around 500 players':'Sekitar 500 pemain',
   'Java plugin development':'Pengembangan plugin Java','MythicMobs mobs and skills':'Mob dan skill MythicMobs','MMOItems equipment':'Equipment MMOItems','Resource pack integration':'Integrasi resource pack',
   'Featured projects':'Proyek unggulan',
   'A custom farming system with seasons and crop quality.':'Sistem pertanian custom dengan musim dan kualitas panen.',
@@ -68,7 +68,18 @@ const ID = {
   "Clear":"Kosongkan",
   "Armor shows on humanoid mobs. Custom item names are allowed.":"Armor tampil pada mob berbentuk manusia. Nama item custom boleh dipakai.",
   "Need something more custom?":"Butuh yang lebih custom?",
-  "Get in touch":"Hubungi saya"
+  "Get in touch":"Hubungi saya",
+  "Fill in the form, then copy the result. Always test on a test server first.":"Isi formnya, lalu salin hasilnya. Selalu tes dulu di server percobaan.",
+  "Text":"Teks",
+  "Output format":"Format hasil",
+  "Letters per color":"Huruf per warna",
+  "Bold":"Tebal",
+  "Italic":"Miring",
+  "Underline":"Garis bawah",
+  "Strikethrough":"Coret",
+  "+ Add color":"+ Tambah warna",
+  "Random":"Acak",
+  "Reverse":"Balik"
 };
 
 const texts = [];

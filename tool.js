@@ -388,100 +388,6 @@ const TOOLS = {
   }
 };
 
-// ---- command vanilla (Java 1.21.5 ke atas) ----
-const mcid = (v, fallback) => String(v).trim().toLowerCase().replace(/^minecraft:/, '').replace(/[^a-z0-9_]/g, '') || fallback;
-const SELECTORS = ['@p', '@s', '@a', '@r'];
-datalist('dl-attribute', ['attack_damage', 'attack_speed', 'max_health', 'movement_speed', 'armor', 'armor_toughness', 'knockback_resistance', 'attack_knockback', 'block_interaction_range', 'entity_interaction_range', 'scale', 'jump_strength', 'safe_fall_distance', 'step_height', 'gravity', 'luck', 'mining_efficiency', 'sweeping_damage_ratio']);
-datalist('dl-effect', ['speed', 'haste', 'strength', 'regeneration', 'resistance', 'fire_resistance', 'water_breathing', 'night_vision', 'health_boost', 'absorption', 'saturation', 'jump_boost', 'invisibility', 'slow_falling', 'luck', 'conduit_power', 'dolphins_grace', 'hero_of_the_village', 'glowing', 'slowness', 'weakness', 'poison', 'wither', 'blindness', 'levitation']);
-const effectRows = { label: 'Effects', add: '+ Add effect', cols: [['effect', 'effect', 'text', '', { list: 'dl-effect' }], ['level', 'level 1-256', 'number', 1], ['seconds', 'seconds', 'number', '', { placeholder: '∞ sec' }]] };
-
-Object.assign(TOOLS, {
-  give: {
-    title: 'Give item (command)', command: true, file: () => 'Command block: /give',
-    fields: [
-      ['selector', 'Target', 'select', '@p', { options: SELECTORS }], ['count', 'Amount', 'number', 1],
-      ['material', 'Material', 'text', 'NETHERITE_SWORD', { list: 'dl-material', wide: true }],
-      ['name', 'Display name', 'text', '<gradient:#ff5555:#ffaa00><bold>God Sword</gradient>', { wide: true }],
-      ['lore', 'Lore (one line each)', 'textarea', '&7Forged by an operator.', { wide: true }],
-      ['unbreakable', 'Unbreakable', 'checkbox', true], ['glint', 'Enchant glint', 'checkbox', false]
-    ],
-    rows: {
-      enchants: { label: 'Enchants (up to 255)', add: '+ Add enchant', cols: [['enchant', 'enchant', 'text', '', { list: 'dl-enchant' }], ['level', 'level', 'number', 10]] },
-      attributes: { label: 'Attribute modifiers', add: '+ Add attribute', cols: [['attribute', 'attribute', 'text', '', { list: 'dl-attribute' }], ['amount', 'amount', 'number', ''], ['slot', 'slot', 'select', 'mainhand', { options: ['mainhand', 'offhand', 'hand', 'head', 'chest', 'legs', 'feet', 'armor', 'any'] }]] }
-    },
-    yaml(v) {
-      const parts = [];
-      if (v.name.trim()) parts.push('custom_name=' + toComponent(v.name));
-      if (lines(v.lore).length) parts.push('lore=[' + lines(v.lore).map(toComponent).join(',') + ']');
-      const ench = v.enchants.filter(e => e.enchant);
-      if (ench.length) parts.push('enchantments={' + ench.map(e => mcid(e.enchant) + ':' + Math.max(1, Math.min(255, Math.round(num(e.level) || 1)))).join(',') + '}');
-      const attrs = v.attributes.filter(a => a.attribute && a.amount !== '');
-      if (attrs.length) parts.push('attribute_modifiers=[' + attrs.map((a, i) => '{type:"' + mcid(a.attribute) + '",id:"cooby:mod' + i + '",amount:' + num(a.amount) + ',operation:"add_value",slot:"' + a.slot + '"}').join(',') + ']');
-      if (v.unbreakable) parts.push('unbreakable={}');
-      if (v.glint) parts.push('enchantment_glint_override=true');
-      return '/give ' + v.selector + ' ' + mcid(v.material, 'stone') + (parts.length ? '[' + parts.join(',') + ']' : '') + ' ' + Math.max(1, Math.round(num(v.count) || 1));
-    },
-    preview(v) {
-      return [v.name, ...enchantLines(v.enchants), ...lines(v.lore).map(l => '&7' + l), '',
-        ...v.attributes.filter(a => a.attribute && a.amount !== '').map(a => '&9+' + a.amount + ' ' + titleCase(a.attribute)), ...(v.unbreakable ? ['&9Unbreakable'] : []), idLine(v.material)];
-    },
-    presets: {
-      'God Sword': { selector: '@p', material: 'NETHERITE_SWORD', name: '<gradient:#ff5555:#ffaa00><bold>God Sword</gradient>', lore: '&7Forged by an operator.', unbreakable: true,
-        enchants: [{ enchant: 'sharpness', level: 255 }, { enchant: 'fire_aspect', level: 10 }, { enchant: 'looting', level: 10 }], attributes: [{ attribute: 'attack_damage', amount: 100, slot: 'mainhand' }, { attribute: 'attack_speed', amount: 10, slot: 'mainhand' }] },
-      'God Pickaxe': { selector: '@p', material: 'NETHERITE_PICKAXE', name: '&b&lGod Pickaxe', lore: '&7Mines anything fast.', unbreakable: true,
-        enchants: [{ enchant: 'efficiency', level: 255 }, { enchant: 'fortune', level: 100 }, { enchant: 'mending', level: 1 }], attributes: [{ attribute: 'block_interaction_range', amount: 6, slot: 'mainhand' }] },
-      'God Chestplate': { selector: '@p', material: 'NETHERITE_CHESTPLATE', name: '&a&lGod Chestplate', lore: '&7Very hard to kill.', unbreakable: true,
-        enchants: [{ enchant: 'protection', level: 100 }, { enchant: 'thorns', level: 20 }], attributes: [{ attribute: 'max_health', amount: 40, slot: 'chest' }, { attribute: 'armor', amount: 30, slot: 'chest' }] },
-      'Knockback Stick': { selector: '@p', material: 'STICK', name: '&d&lKnockback Stick', lore: '&7Bye.', unbreakable: false, glint: true, enchants: [{ enchant: 'knockback', level: 255 }], attributes: [] }
-    }
-  },
-  summon: {
-    title: 'Summon mob (command)', command: true, file: () => 'Command block: /summon',
-    fields: [
-      ['type', 'Mob type', 'text', 'ZOMBIE', { list: 'dl-entity' }], ['name', 'Display name', 'text', '&c&lBoss Zombie'],
-      ['health', 'Health (max 1024)', 'number', 500], ['damage', 'Damage', 'number', 20], ['armor', 'Armor', 'number', 20], ['move', 'Movement speed', 'number', 0.25], ['scale', 'Size (scale)', 'number', 1.5],
-      ['equip', 'Equipment (item SLOT, one per line)', 'textarea', 'NETHERITE_SWORD HAND\nNETHERITE_HELMET HEAD', { wide: true }],
-      ['persist', 'Never despawn', 'checkbox', true], ['glow', 'Glowing', 'checkbox', false]
-    ],
-    rows: { effects: effectRows },
-    yaml(v) {
-      const nbt = [];
-      if (v.name.trim()) nbt.push('CustomName:' + toComponent(v.name), 'CustomNameVisible:1b');
-      const slots = { HAND: 'mainhand', OFFHAND: 'offhand', HEAD: 'head', CHEST: 'chest', LEGS: 'legs', FEET: 'feet' };
-      const equip = lines(v.equip).map(l => l.split(/\s+/)).map(([item, slot = 'HAND']) => slots[slot.toUpperCase()] && slots[slot.toUpperCase()] + ':{id:"minecraft:' + mcid(item, 'stone') + '",count:1}').filter(Boolean);
-      if (equip.length) nbt.push('equipment:{' + equip.join(',') + '}');
-      const attrs = [['max_health', Math.min(1024, num(v.health))], ['attack_damage', num(v.damage)], ['armor', Math.min(30, num(v.armor))], ['movement_speed', num(v.move)], ['scale', num(v.scale)]]
-        .filter(a => a[1] > 0).map(([id, base]) => '{id:"' + id + '",base:' + base + '}');
-      if (attrs.length) nbt.push('attributes:[' + attrs.join(',') + ']');
-      if (num(v.health) > 0) nbt.push('Health:' + Math.min(1024, num(v.health)) + 'f');
-      const fx = v.effects.filter(e => e.effect);
-      if (fx.length) nbt.push('active_effects:[' + fx.map(e => '{id:"minecraft:' + mcid(e.effect) + '",amplifier:' + (Math.max(1, Math.min(128, num(e.level) || 1)) - 1) + 'b,duration:' + (e.seconds === '' ? -1 : Math.round(num(e.seconds) * 20)) + '}').join(',') + ']');
-      if (v.persist) nbt.push('PersistenceRequired:1b');
-      if (v.glow) nbt.push('Glowing:1b');
-      return '/summon ' + mcid(v.type, 'zombie') + ' ~ ~1 ~ {' + nbt.join(',') + '}';
-    },
-    preview(v) { return [v.name, '', '&cHealth: ' + num(v.health), '&6Damage: ' + num(v.damage), '&9Armor: ' + num(v.armor), ...v.effects.filter(e => e.effect).map(e => '&d' + e.effect + ' ' + e.level)]; },
-    presets: {
-      'Boss Zombie': { type: 'ZOMBIE', name: '&c&lBoss Zombie', health: 500, damage: 20, armor: 20, scale: 1.5, equip: 'NETHERITE_SWORD HAND\nNETHERITE_HELMET HEAD', persist: true, glow: false, effects: [] },
-      'Skeleton King': { type: 'WITHER_SKELETON', name: '<gradient:#b46bff:#5ff0e4><bold>Skeleton King</gradient>', health: 800, damage: 25, armor: 20, scale: 2, equip: 'DIAMOND_AXE HAND\nGOLDEN_HELMET HEAD\nDIAMOND_CHESTPLATE CHEST', persist: true, glow: true, effects: [{ effect: 'fire_resistance', level: 1, seconds: '' }] }
-    }
-  },
-  effect: {
-    title: 'Effects (command)', command: true, file: () => 'Command block: /effect',
-    fields: [['selector', 'Target', 'select', '@p', { options: SELECTORS }], ['hide', 'Hide particles', 'checkbox', true]],
-    rows: { effects: effectRows },
-    yaml(v) {
-      const out = v.effects.filter(e => e.effect).map(e => '/effect give ' + v.selector + ' minecraft:' + mcid(e.effect) + ' ' + (e.seconds === '' ? 'infinite' : Math.max(1, Math.round(num(e.seconds)))) + ' ' + (Math.max(1, Math.min(256, num(e.level) || 1)) - 1) + ' ' + v.hide);
-      return out.join('\n') || '# add an effect';
-    },
-    preview(v) { return ['&e&lEffects for ' + v.selector, '', ...v.effects.filter(e => e.effect).map(e => '&b' + e.effect + ' ' + e.level + ' &7' + (e.seconds === '' ? 'infinite' : e.seconds + 's'))]; },
-    presets: {
-      'God Mode': { selector: '@p', hide: true, effects: [{ effect: 'resistance', level: 5, seconds: '' }, { effect: 'regeneration', level: 10, seconds: '' }, { effect: 'strength', level: 10, seconds: '' }, { effect: 'saturation', level: 1, seconds: '' }, { effect: 'fire_resistance', level: 1, seconds: '' }] },
-      'Speed Run': { selector: '@p', hide: true, effects: [{ effect: 'speed', level: 4, seconds: 60 }, { effect: 'jump_boost', level: 2, seconds: 60 }] }
-    }
-  }
-});
-
 // ---- tombol warna ----
 function colorBar(key, form) {
   const nexo = key === 'nexo';
@@ -564,9 +470,10 @@ const presetBox = document.querySelector('.presets');
 const tool$ = document.querySelector('.tool');
 const reference = document.querySelector('.reference');
 const forms = {}, groups = {};
-let tab = TOOLS[location.hash.slice(1)] || location.hash === '#reference' ? location.hash.slice(1) : 'item';
+let tab = TOOLS[location.hash.slice(1)] || ['#reference', '#rgb'].includes(location.hash) ? location.hash.slice(1) : 'item';
+const rgbPanel = document.querySelector('.rgbtool');
 
-for (const [key, tool] of [...Object.entries(TOOLS), ['reference', { title: 'Reference' }]]) {
+for (const [key, tool] of [...Object.entries(TOOLS), ['rgb', { title: 'RGB gradient' }], ['reference', { title: 'Reference' }]]) {
   const button = el('button', { type: 'button', className: 'btn', textContent: tool.title });
   button.dataset.tab = key;
   button.addEventListener('click', () => { tab = key; history.replaceState(null, '', '#' + key); select(); });
@@ -683,12 +590,14 @@ function render() {
 
 function select() {
   const isRef = tab === 'reference';
-  tool$.hidden = presetBox.hidden = isRef;
+  tool$.hidden = presetBox.hidden = isRef || tab === 'rgb';
   reference.hidden = !isRef;
+  rgbPanel.hidden = tab !== 'rgb';
   for (const [key, form] of Object.entries(forms)) form.hidden = key !== tab;
   tabs.querySelectorAll('button').forEach(b => b.classList.toggle('primary', b.dataset.tab === tab));
   presetBox.querySelectorAll('button').forEach(b => b.remove());
   if (isRef) return searchReference();
+  if (tab === 'rgb') { if (!rgbPanel.childElementCount) buildRgb(rgbPanel); return; }
   for (const [label, preset] of Object.entries(TOOLS[tab].presets)) {
     const b = el('button', { type: 'button', textContent: label });
     b.addEventListener('click', () => { fill(tab, preset); render(); });
