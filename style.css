@@ -75,7 +75,7 @@ main { min-height: 70vh; }
   .menu.open { display: flex; }
 }
 
-.avatar { display: block; width: 112px; height: 112px; border-radius: 50%; border: 3px solid var(--accent); margin-bottom: 18px; }
+.avatar { display: block; width: 112px; height: 112px; margin-bottom: 18px; }
 .video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; margin-bottom: 14px; }
 
 .timeline { list-style: none; border-left: 2px solid var(--line); margin-left: 6px; }
