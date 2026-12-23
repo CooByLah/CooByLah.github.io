@@ -147,3 +147,12 @@ button.btn.primary { background: var(--accent); }
 @media (max-width: 720px) { .nav-inner { justify-content: flex-start; } .burger { margin-left: auto; } .menu { order: 3; } }
 
 .stats div { background: rgba(14,20,34,.82); border: 1px solid var(--line); border-radius: 12px; padding: 14px 8px; }
+
+.compact { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.compact .card { padding: 16px; }
+.compact .card h3 { font-size: 1rem; }
+.compact .card p { margin: 0; font-size: .9rem; }
+.store { display: inline-block; margin-top: 14px; padding: 7px 14px; border-color: var(--accent); }
+.file-actions { display: flex; gap: 8px; }
+.file header .btn { border: 1px solid var(--line); border-radius: 8px; color: var(--text); }
+.file header .btn.primary { color: #08130c; border-color: var(--accent); }
