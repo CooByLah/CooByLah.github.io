@@ -66,7 +66,9 @@ const ID = {
   "Legs":"Kaki",
   "Feet":"Sepatu",
   "Clear":"Kosongkan",
-  "Armor shows on humanoid mobs. Custom item names are allowed.":"Armor tampil pada mob berbentuk manusia. Nama item custom boleh dipakai."
+  "Armor shows on humanoid mobs. Custom item names are allowed.":"Armor tampil pada mob berbentuk manusia. Nama item custom boleh dipakai.",
+  "Need something more custom?":"Butuh yang lebih custom?",
+  "Get in touch":"Hubungi saya"
 };
 
 const texts = [];

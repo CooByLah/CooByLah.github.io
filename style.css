@@ -277,3 +277,5 @@ button.btn.primary { background: var(--accent); }
 .eq-sets button:hover { border-color: var(--accent); }
 .eq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
 .equipment small { display: block; margin-top: 6px; color: var(--muted); }
+.hire-note { margin: 18px 0 0; text-align: center; color: var(--muted); font-size: .9rem; }
+.hire-note a { color: var(--accent); }
