@@ -124,3 +124,21 @@ document.querySelectorAll('[data-video]').forEach(card => {
   if (still) draw(0); else { draw(0); requestAnimationFrame(loop); }
   window.addEventListener('resize', () => { build(); draw(performance.now()); });
 })();
+
+// Percikan blok kecil saat diklik (hanya mouse, hormati reduced motion)
+if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.addEventListener('pointerdown', e => {
+    for (let i = 0; i < 8; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      const angle = (i / 8) * Math.PI * 2, far = 18 + Math.random() * 14;
+      s.style.left = e.clientX + 'px';
+      s.style.top = e.clientY + 'px';
+      s.style.background = ['#5fd38a', '#9fe8ff', '#ffd34d'][i % 3];
+      s.style.setProperty('--x', Math.cos(angle) * far + 'px');
+      s.style.setProperty('--y', Math.sin(angle) * far + 'px');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 500);
+    }
+  });
+}

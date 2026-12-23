@@ -20,7 +20,9 @@ datalist('dl-mode', D.modes);
 datalist('dl-ability', D.abilities);
 datalist('dl-type', D.types);
 datalist('dl-stat', D.stats.map(s => s[0]));
-datalist('dl-material', ['NETHERITE_SWORD', 'NETHERITE_AXE', 'NETHERITE_PICKAXE', 'NETHERITE_HELMET', 'NETHERITE_CHESTPLATE', 'NETHERITE_LEGGINGS', 'NETHERITE_BOOTS', 'MACE', 'TRIDENT', 'BOW', 'CROSSBOW', 'SHIELD', 'ELYTRA', 'PAPER', 'PLAYER_HEAD', 'STICK', 'BLAZE_ROD', 'FEATHER', 'DIAMOND_SWORD', 'IRON_SWORD']);
+datalist('dl-material', [...['NETHERITE', 'DIAMOND', 'IRON', 'GOLDEN', 'STONE', 'WOODEN'].flatMap(t => ['SWORD', 'AXE', 'PICKAXE', 'SHOVEL', 'HOE'].map(x => t + '_' + x)),
+  ...['NETHERITE', 'DIAMOND', 'IRON', 'GOLDEN', 'CHAINMAIL', 'LEATHER'].flatMap(t => ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(x => t + '_' + x)),
+  'MACE', 'TRIDENT', 'BOW', 'CROSSBOW', 'SHIELD', 'ELYTRA', 'PAPER', 'PLAYER_HEAD', 'STICK', 'BLAZE_ROD', 'FEATHER']);
 datalist('dl-entity', ['ZOMBIE', 'SKELETON', 'WITHER_SKELETON', 'HUSK', 'DROWNED', 'STRAY', 'SPIDER', 'CAVE_SPIDER', 'CREEPER', 'ENDERMAN', 'BLAZE', 'GHAST', 'PIGLIN_BRUTE', 'VINDICATOR', 'EVOKER', 'PILLAGER', 'RAVAGER', 'IRON_GOLEM', 'WARDEN', 'PHANTOM', 'VEX', 'WOLF', 'ARMOR_STAND', 'PLAYER']);
 datalist('dl-enchant', ['sharpness', 'smite', 'bane_of_arthropods', 'fire_aspect', 'knockback', 'looting', 'sweeping_edge', 'unbreaking', 'mending', 'efficiency', 'fortune', 'silk_touch', 'protection', 'fire_protection', 'blast_protection', 'projectile_protection', 'thorns', 'feather_falling', 'power', 'punch', 'flame', 'infinity', 'density', 'breach', 'wind_burst']);
 
@@ -210,7 +212,7 @@ const TOOLS = {
     },
     file: v => 'MMOItems/item/' + (v.type || 'sword').toLowerCase().replace(/[^a-z0-9_]/g, '') + '.yml',
     yaml(v) {
-      const out = [ident(v.id, 'MY_ITEM').toUpperCase() + ':', '  base:', '    material: ' + ident(v.material, 'STONE').toUpperCase(), '    name: ' + q(v.name)];
+      const out = [ident(v.id, 'MY_ITEM').toUpperCase() + ':', '  base:', '    material: ' + ident(v.material, 'STONE').toUpperCase(), '    name: ' + q(toLegacy(v.name))];
       if (num(v.cmd)) out.push('    custom-model-data: ' + num(v.cmd));
       const kinds = Object.fromEntries(D.stats);
       for (const s of v.stats) {
@@ -222,7 +224,7 @@ const TOOLS = {
         else if (kind === 'number') out.push('    ' + key + ': ' + num(s.value));
         else out.push('    ' + key + ': ' + q(s.value));
       }
-      if (lines(v.lore).length) out.push('    lore:', ...lines(v.lore).map(l => '    - ' + q(l)));
+      if (lines(v.lore).length) out.push('    lore:', ...lines(v.lore).map(l => '    - ' + q(toLegacy(l))));
       const ench = v.enchants.filter(e => e.enchant);
       if (ench.length) out.push('    enchants:', ...ench.map(e => '      ' + ident(e.enchant, '').toLowerCase() + ': ' + (num(e.level) || 1)));
       const abs = v.abilities.filter(a => a.ability);
@@ -241,9 +243,10 @@ const TOOLS = {
     preview(v) {
       const title = s => s.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
       return [v.name, '', ...v.lore.split('\n').map(l => '&7' + l), '',
-        ...v.stats.filter(s => s.stat && s.value !== '').map(s => '&a' + title(s.stat) + ': ' + s.value),
+        ...v.stats.filter(s => s.stat && s.value !== '').map(s => /^true$/i.test(s.value) ? '&9' + title(s.stat) : '&a' + title(s.stat) + ': ' + s.value),
         ...v.enchants.filter(e => e.enchant).map(e => '&9' + title(e.enchant) + ' ' + e.level),
-        ...v.abilities.filter(a => a.ability).flatMap(a => ['', '&6Ability: ' + title(a.ability.toLowerCase()) + ' &e(' + a.mode.replace(/_/g, ' ') + ')', ...(a.cooldown ? ['&8Cooldown: ' + a.cooldown + 's'] : [])])];
+        ...v.abilities.filter(a => a.ability).flatMap(a => ['', '&6Ability: ' + title(a.ability.toLowerCase()) + ' &e(' + a.mode.replace(/_/g, ' ') + ')', ...(a.cooldown ? ['&8Cooldown: ' + a.cooldown + 's'] : [])]),
+        ...(vanillaStats(v.material).length ? ['', '&8Vanilla ' + v.material.toLowerCase() + ':', ...vanillaStats(v.material).map(s => '&8 ' + s)] : [])];
     },
     presets: {
       'Flame Blade': { id: 'FLAME_BLADE', type: 'SWORD', material: 'NETHERITE_SWORD', name: '&c&lFlame Blade', lore: '&7Forged in fire.\n&6Legendary',
@@ -252,6 +255,10 @@ const TOOLS = {
       'Frost Axe': { id: 'FROST_AXE', type: 'AXE', material: 'NETHERITE_AXE', name: '&b&lFrost Axe', lore: '&7Cold to the touch.\n&dEpic',
         stats: [{ stat: 'attack-damage', value: 16 }, { stat: 'attack-speed', value: 0.9 }, { stat: 'lifesteal', value: 5 }],
         enchants: [{ enchant: 'sharpness', level: 4 }], abilities: [{ ability: 'FROZEN_AURA', mode: 'SHIFT_RIGHT_CLICK', cooldown: 20 }] },
+      'Iron Axe': { id: 'IRON_CLEAVER', type: 'AXE', material: 'IRON_AXE', name: '&f&lIron Cleaver', lore: '&7A reliable starter axe.\n&aCommon',
+        stats: [{ stat: 'attack-damage', value: 11 }, { stat: 'attack-speed', value: 0.9 }], enchants: [], abilities: [] },
+      'Aurora Blade': { id: 'AURORA_BLADE', type: 'SWORD', material: 'NETHERITE_SWORD', name: '<gradient:#5ff0e4:#b46bff><bold>Aurora Blade</gradient>', lore: '&#9fe8ffLight from the north.\nrgb(255,170,0)Mythic',
+        stats: [{ stat: 'attack-damage', value: 18 }, { stat: 'attack-speed', value: 1.7 }], enchants: [], abilities: [] },
       'Guardian Plate': { id: 'GUARDIAN_PLATE', type: 'ARMOR', material: 'NETHERITE_CHESTPLATE', name: '&a&lGuardian Plate', lore: '&7Stands its ground.\n&9Rare',
         stats: [{ stat: 'armor', value: 10 }, { stat: 'armor-toughness', value: 4 }, { stat: 'max-health', value: 8 }, { stat: 'knockback-resistance', value: 0.2 }],
         enchants: [{ enchant: 'protection', level: 4 }], abilities: [] }
@@ -305,7 +312,7 @@ const TOOLS = {
     rows: { skills: { label: 'Skills', add: '+ Add skill', hint: optionHint('mechanics', 'mechanic', 'options'), cols: mechanicCols(true) } },
     file: () => 'MythicMobs/mobs/mobs.yml',
     yaml(v) {
-      const out = [ident(v.id, 'MyMob') + ':', '  Type: ' + ident(v.type, 'ZOMBIE').toUpperCase(), '  Display: ' + q(v.name), '  Health: ' + (num(v.health) || 20),
+      const out = [ident(v.id, 'MyMob') + ':', '  Type: ' + ident(v.type, 'ZOMBIE').toUpperCase(), '  Display: ' + q(toMythic(v.name)), '  Health: ' + (num(v.health) || 20),
         '  Damage: ' + num(v.damage), '  Armor: ' + num(v.armor)];
       if (v.faction) out.push('  Faction: ' + ident(v.faction, ''));
       out.push('  Options:');
@@ -313,7 +320,7 @@ const TOOLS = {
       if (v.follow !== '') out.push('    FollowRange: ' + num(v.follow));
       if (v.knockres !== '') out.push('    KnockbackResistance: ' + num(v.knockres));
       out.push('    Despawn: ' + v.despawn, '    Silent: ' + v.silent, '    PreventOtherDrops: ' + v.noother);
-      if (v.bar) out.push('  BossBar:', '    Enabled: true', '    Title: ' + q(v.name), '    Range: 30', '    Color: ' + v.color, '    Style: SEGMENTED_10');
+      if (v.bar) out.push('  BossBar:', '    Enabled: true', '    Title: ' + q(toMythic(v.name)), '    Range: 30', '    Color: ' + v.color, '    Style: SEGMENTED_10');
       out.push(...section('Equipment', lines(v.equip).map(safe)), ...section('Drops', lines(v.drops).map(safe)), ...section('Skills', v.skills.map(skillLine)));
       return out.join('\n');
     },
@@ -344,8 +351,8 @@ const TOOLS = {
     file: () => 'Nexo/items/items.yml',
     yaml(v) {
       const path = s => s.trim().toLowerCase().replace(/[^a-z0-9_.:\/-]/g, '_');
-      const out = [ident(v.id, 'my_item').toLowerCase() + ':', '  itemname: ' + q(v.name), '  material: ' + ident(v.material, 'PAPER').toUpperCase()];
-      if (lines(v.lore).length) out.push('  lore:', ...lines(v.lore).map(l => '  - ' + q(l)));
+      const out = [ident(v.id, 'my_item').toLowerCase() + ':', '  itemname: ' + q(toMini(v.name)), '  material: ' + ident(v.material, 'PAPER').toUpperCase()];
+      if (lines(v.lore).length) out.push('  lore:', ...lines(v.lore).map(l => '  - ' + q(toMini(l))));
       if (v.unbreakable) out.push('  unbreakable: true');
       if (v.slot !== 'none' || num(v.stack)) {
         out.push('  Components:');
@@ -358,13 +365,129 @@ const TOOLS = {
       if (num(v.cmd)) out.push('    custom_model_data: ' + Math.round(num(v.cmd)));
       return out.join('\n');
     },
-    preview(v) { return [v.name.replace(/<[^>]*>/g, ''), '', ...lines(v.lore).map(l => '&7' + l.replace(/<[^>]*>/g, '')), '&8' + v.material]; },
+    preview(v) { return [v.name, '', ...lines(v.lore).map(l => '&7' + l), '&8' + v.material]; },
     presets: {
       'Sword': { id: 'flame_blade', material: 'NETHERITE_SWORD', name: '<red>Flame Blade', texture: 'mypack:item/flame_blade', parent: 'item/handheld', slot: 'none' },
       'Hat': { id: 'star_crown', material: 'PAPER', name: '<yellow>Star Crown', model: 'mypack:item/star_crown', slot: 'HEAD', stack: 1 }
     }
   }
 };
+
+// ---- command vanilla (Java 1.21.5 ke atas) ----
+const mcid = (v, fallback) => String(v).trim().toLowerCase().replace(/^minecraft:/, '').replace(/[^a-z0-9_]/g, '') || fallback;
+const SELECTORS = ['@p', '@s', '@a', '@r'];
+datalist('dl-attribute', ['attack_damage', 'attack_speed', 'max_health', 'movement_speed', 'armor', 'armor_toughness', 'knockback_resistance', 'attack_knockback', 'block_interaction_range', 'entity_interaction_range', 'scale', 'jump_strength', 'safe_fall_distance', 'step_height', 'gravity', 'luck', 'mining_efficiency', 'sweeping_damage_ratio']);
+datalist('dl-effect', ['speed', 'haste', 'strength', 'regeneration', 'resistance', 'fire_resistance', 'water_breathing', 'night_vision', 'health_boost', 'absorption', 'saturation', 'jump_boost', 'invisibility', 'slow_falling', 'luck', 'conduit_power', 'dolphins_grace', 'hero_of_the_village', 'glowing', 'slowness', 'weakness', 'poison', 'wither', 'blindness', 'levitation']);
+const effectRows = { label: 'Effects', add: '+ Add effect', cols: [['effect', 'effect', 'text', '', { list: 'dl-effect' }], ['level', 'level 1-256', 'number', 1], ['seconds', 'seconds (blank = infinite)', 'number', '']] };
+
+Object.assign(TOOLS, {
+  give: {
+    title: 'Give item (command)', command: true, file: () => 'Command block: /give',
+    fields: [
+      ['selector', 'Target', 'select', '@p', { options: SELECTORS }], ['count', 'Amount', 'number', 1],
+      ['material', 'Material', 'text', 'NETHERITE_SWORD', { list: 'dl-material', wide: true }],
+      ['name', 'Display name', 'text', '<gradient:#ff5555:#ffaa00><bold>God Sword</gradient>', { wide: true }],
+      ['lore', 'Lore (one line each)', 'textarea', '&7Forged by an operator.', { wide: true }],
+      ['unbreakable', 'Unbreakable', 'checkbox', true], ['glint', 'Enchant glint', 'checkbox', false]
+    ],
+    rows: {
+      enchants: { label: 'Enchants (up to 255)', add: '+ Add enchant', cols: [['enchant', 'enchant', 'text', '', { list: 'dl-enchant' }], ['level', 'level', 'number', 10]] },
+      attributes: { label: 'Attribute modifiers', add: '+ Add attribute', cols: [['attribute', 'attribute', 'text', '', { list: 'dl-attribute' }], ['amount', 'amount', 'number', ''], ['slot', 'slot', 'select', 'mainhand', { options: ['mainhand', 'offhand', 'hand', 'head', 'chest', 'legs', 'feet', 'armor', 'any'] }]] }
+    },
+    yaml(v) {
+      const parts = [];
+      if (v.name.trim()) parts.push('custom_name=' + toComponent(v.name));
+      if (lines(v.lore).length) parts.push('lore=[' + lines(v.lore).map(toComponent).join(',') + ']');
+      const ench = v.enchants.filter(e => e.enchant);
+      if (ench.length) parts.push('enchantments={' + ench.map(e => mcid(e.enchant) + ':' + Math.max(1, Math.min(255, Math.round(num(e.level) || 1)))).join(',') + '}');
+      const attrs = v.attributes.filter(a => a.attribute && a.amount !== '');
+      if (attrs.length) parts.push('attribute_modifiers=[' + attrs.map((a, i) => '{type:"' + mcid(a.attribute) + '",id:"cooby:mod' + i + '",amount:' + num(a.amount) + ',operation:"add_value",slot:"' + a.slot + '"}').join(',') + ']');
+      if (v.unbreakable) parts.push('unbreakable={}');
+      if (v.glint) parts.push('enchantment_glint_override=true');
+      return '/give ' + v.selector + ' ' + mcid(v.material, 'stone') + (parts.length ? '[' + parts.join(',') + ']' : '') + ' ' + Math.max(1, Math.round(num(v.count) || 1));
+    },
+    preview(v) {
+      return [v.name, '', ...lines(v.lore).map(l => '&7' + l), '', ...v.enchants.filter(e => e.enchant).map(e => '&9' + e.enchant.replace(/_/g, ' ') + ' ' + e.level),
+        ...v.attributes.filter(a => a.attribute && a.amount !== '').map(a => '&a+' + a.amount + ' ' + a.attribute.replace(/_/g, ' ')), ...(v.unbreakable ? ['&9Unbreakable'] : [])];
+    },
+    presets: {
+      'God Sword': { selector: '@p', material: 'NETHERITE_SWORD', name: '<gradient:#ff5555:#ffaa00><bold>God Sword</gradient>', lore: '&7Forged by an operator.', unbreakable: true,
+        enchants: [{ enchant: 'sharpness', level: 255 }, { enchant: 'fire_aspect', level: 10 }, { enchant: 'looting', level: 10 }], attributes: [{ attribute: 'attack_damage', amount: 100, slot: 'mainhand' }, { attribute: 'attack_speed', amount: 10, slot: 'mainhand' }] },
+      'God Pickaxe': { selector: '@p', material: 'NETHERITE_PICKAXE', name: '&b&lGod Pickaxe', lore: '&7Mines anything fast.', unbreakable: true,
+        enchants: [{ enchant: 'efficiency', level: 255 }, { enchant: 'fortune', level: 100 }, { enchant: 'mending', level: 1 }], attributes: [{ attribute: 'block_interaction_range', amount: 6, slot: 'mainhand' }] },
+      'God Chestplate': { selector: '@p', material: 'NETHERITE_CHESTPLATE', name: '&a&lGod Chestplate', lore: '&7Very hard to kill.', unbreakable: true,
+        enchants: [{ enchant: 'protection', level: 100 }, { enchant: 'thorns', level: 20 }], attributes: [{ attribute: 'max_health', amount: 40, slot: 'chest' }, { attribute: 'armor', amount: 30, slot: 'chest' }] },
+      'Knockback Stick': { selector: '@p', material: 'STICK', name: '&d&lKnockback Stick', lore: '&7Bye.', unbreakable: false, glint: true, enchants: [{ enchant: 'knockback', level: 255 }], attributes: [] }
+    }
+  },
+  summon: {
+    title: 'Summon mob (command)', command: true, file: () => 'Command block: /summon',
+    fields: [
+      ['type', 'Mob type', 'text', 'ZOMBIE', { list: 'dl-entity' }], ['name', 'Display name', 'text', '&c&lBoss Zombie'],
+      ['health', 'Health (max 1024)', 'number', 500], ['damage', 'Damage', 'number', 20], ['armor', 'Armor', 'number', 20], ['move', 'Movement speed', 'number', 0.25], ['scale', 'Size (scale)', 'number', 1.5],
+      ['equip', 'Equipment (item SLOT, one per line)', 'textarea', 'NETHERITE_SWORD HAND\nNETHERITE_HELMET HEAD', { wide: true }],
+      ['persist', 'Never despawn', 'checkbox', true], ['glow', 'Glowing', 'checkbox', false]
+    ],
+    rows: { effects: effectRows },
+    yaml(v) {
+      const nbt = [];
+      if (v.name.trim()) nbt.push('CustomName:' + toComponent(v.name), 'CustomNameVisible:1b');
+      const slots = { HAND: 'mainhand', OFFHAND: 'offhand', HEAD: 'head', CHEST: 'chest', LEGS: 'legs', FEET: 'feet' };
+      const equip = lines(v.equip).map(l => l.split(/\s+/)).map(([item, slot = 'HAND']) => slots[slot.toUpperCase()] && slots[slot.toUpperCase()] + ':{id:"minecraft:' + mcid(item, 'stone') + '",count:1}').filter(Boolean);
+      if (equip.length) nbt.push('equipment:{' + equip.join(',') + '}');
+      const attrs = [['max_health', Math.min(1024, num(v.health))], ['attack_damage', num(v.damage)], ['armor', Math.min(30, num(v.armor))], ['movement_speed', num(v.move)], ['scale', num(v.scale)]]
+        .filter(a => a[1] > 0).map(([id, base]) => '{id:"' + id + '",base:' + base + '}');
+      if (attrs.length) nbt.push('attributes:[' + attrs.join(',') + ']');
+      if (num(v.health) > 0) nbt.push('Health:' + Math.min(1024, num(v.health)) + 'f');
+      const fx = v.effects.filter(e => e.effect);
+      if (fx.length) nbt.push('active_effects:[' + fx.map(e => '{id:"minecraft:' + mcid(e.effect) + '",amplifier:' + (Math.max(1, Math.min(128, num(e.level) || 1)) - 1) + 'b,duration:' + (e.seconds === '' ? -1 : Math.round(num(e.seconds) * 20)) + '}').join(',') + ']');
+      if (v.persist) nbt.push('PersistenceRequired:1b');
+      if (v.glow) nbt.push('Glowing:1b');
+      return '/summon ' + mcid(v.type, 'zombie') + ' ~ ~1 ~ {' + nbt.join(',') + '}';
+    },
+    preview(v) { return [v.name, '', '&cHealth: ' + num(v.health), '&6Damage: ' + num(v.damage), '&9Armor: ' + num(v.armor), ...v.effects.filter(e => e.effect).map(e => '&d' + e.effect + ' ' + e.level)]; },
+    presets: {
+      'Boss Zombie': { type: 'ZOMBIE', name: '&c&lBoss Zombie', health: 500, damage: 20, armor: 20, scale: 1.5, equip: 'NETHERITE_SWORD HAND\nNETHERITE_HELMET HEAD', persist: true, glow: false, effects: [] },
+      'Skeleton King': { type: 'WITHER_SKELETON', name: '<gradient:#b46bff:#5ff0e4><bold>Skeleton King</gradient>', health: 800, damage: 25, armor: 20, scale: 2, equip: 'DIAMOND_AXE HAND\nGOLDEN_HELMET HEAD\nDIAMOND_CHESTPLATE CHEST', persist: true, glow: true, effects: [{ effect: 'fire_resistance', level: 1, seconds: '' }] }
+    }
+  },
+  effect: {
+    title: 'Effects (command)', command: true, file: () => 'Command block: /effect',
+    fields: [['selector', 'Target', 'select', '@p', { options: SELECTORS }], ['hide', 'Hide particles', 'checkbox', true]],
+    rows: { effects: effectRows },
+    yaml(v) {
+      const out = v.effects.filter(e => e.effect).map(e => '/effect give ' + v.selector + ' minecraft:' + mcid(e.effect) + ' ' + (e.seconds === '' ? 'infinite' : Math.max(1, Math.round(num(e.seconds)))) + ' ' + (Math.max(1, Math.min(256, num(e.level) || 1)) - 1) + ' ' + v.hide);
+      return out.join('\n') || '# add an effect';
+    },
+    preview(v) { return ['&e&lEffects for ' + v.selector, '', ...v.effects.filter(e => e.effect).map(e => '&b' + e.effect + ' ' + e.level + ' &7' + (e.seconds === '' ? 'infinite' : e.seconds + 's'))]; },
+    presets: {
+      'God Mode': { selector: '@p', hide: true, effects: [{ effect: 'resistance', level: 5, seconds: '' }, { effect: 'regeneration', level: 10, seconds: '' }, { effect: 'strength', level: 10, seconds: '' }, { effect: 'saturation', level: 1, seconds: '' }, { effect: 'fire_resistance', level: 1, seconds: '' }] },
+      'Speed Run': { selector: '@p', hide: true, effects: [{ effect: 'speed', level: 4, seconds: 60 }, { effect: 'jump_boost', level: 2, seconds: 60 }] }
+    }
+  }
+});
+
+// ---- tombol warna ----
+function colorBar(key, form) {
+  const nexo = key === 'nexo';
+  let target = form.elements.namedItem('name');
+  form.addEventListener('focusin', e => { if (e.target.name === 'name' || e.target.name === 'lore') target = e.target; });
+  const picker = v => el('input', { type: 'color', value: v });
+  const one = picker('#5fd38a'), from = picker('#ff5555'), to = picker('#ffaa00');
+  const wrap = (open, close) => {
+    const a = target.selectionStart ?? target.value.length, b = target.selectionEnd ?? a, v = target.value;
+    const end = close && a === b ? v.length : b;
+    target.value = v.slice(0, a) + open + v.slice(a, end) + (close || '') + v.slice(end);
+    render();
+  };
+  const button = (text, run) => { const x = el('button', { type: 'button', textContent: text }); x.addEventListener('click', run); return x; };
+  const bar = el('div', { className: 'colorbar wide' },
+    one, button('Color', () => wrap(nexo ? '<' + one.value + '>' : '&#' + one.value.slice(1))),
+    from, to, button('Gradient', () => wrap('<gradient:' + from.value + ':' + to.value + '>', '</gradient>')),
+    button('B', () => wrap(nexo ? '<bold>' : '&l')), button('I', () => wrap(nexo ? '<italic>' : '&o')),
+    el('small', { textContent: '&#RRGGBB  <#RRGGBB>  rgb(r,g,b)' }));
+  form.querySelector('.fields').prepend(bar);
+}
 
 // ---- bangun tampilan ----
 const out = document.getElementById('yaml');
@@ -392,6 +515,7 @@ for (const [key, tool] of [...Object.entries(TOOLS), ['reference', { title: 'Ref
   form.addEventListener('submit', e => e.preventDefault());
   holder.append(form);
   forms[key] = form;
+  if (form.elements.namedItem('name')) colorBar(key, form);
 }
 
 function fill(key, preset) {
@@ -414,26 +538,39 @@ function values(key) {
   return v;
 }
 
-// warna &0-&f seperti di game
-const COLORS = { 0:'#000', 1:'#00a', 2:'#0a0', 3:'#0aa', 4:'#a00', 5:'#a0a', 6:'#fa0', 7:'#aaa', 8:'#666', 9:'#77f', a:'#5f5', b:'#5ff', c:'#f55', d:'#f5f', e:'#ff5', f:'#fff' };
-function mcLine(text) {
-  if (!text.replace(/&[0-9a-flor]/gi, '').trim()) return el('div', { className: 'gap' });
-  const line = el('div');
-  let color = '#fff', bold = false;
-  text.split(/(&[0-9a-flor])/i).forEach(part => {
-    const code = /^&([0-9a-flor])$/i.exec(part);
-    if (code) {
-      const c = code[1].toLowerCase();
-      if (COLORS[c]) { color = COLORS[c]; bold = false; } else if (c === 'l') bold = true;
-      return;
-    }
-    if (!part) return;
-    const span = el('span', { textContent: part });
-    span.style.color = color;
-    if (bold) span.style.fontWeight = '700';
-    line.append(span);
-  });
-  return line;
+const stage = el('div', { className: 'stage' });
+preview.before(stage);
+const BAR = { RED: '#e5484d', PURPLE: '#a855f7', BLUE: '#3b82f6', GREEN: '#22c55e', YELLOW: '#eab308', PINK: '#ec4899', WHITE: '#e5e7eb' };
+
+function showStage(v) {
+  stage.hidden = tab === 'skill' || tab === 'effect';
+  if (stage.hidden) return;
+  if (tab !== 'mob' && tab !== 'summon') {
+    const canvas = el('canvas', { className: 'icon' });
+    drawItem(painter(canvas, 16, 16), v.material);
+    const glint = v.enchants && v.enchants.some(e => e.enchant);
+    stage.className = 'stage item';
+    stage.replaceChildren(el('div', { className: 'slot' + (glint ? ' glint' : '') }, canvas),
+      el('div', {}, mcLine(v.name || v.id), el('small', { textContent: v.material.toUpperCase() })));
+    return;
+  }
+  // "ITEM SLOT" per baris
+  const equip = {};
+  for (const line of lines(v.equip)) { const [item, slot = 'HAND'] = line.split(/\s+/); equip[slot.toUpperCase()] = item.toUpperCase(); }
+  const canvas = el('canvas', { className: 'mobfig' });
+  drawMob(canvas, v.type, equip);
+  const parts = [];
+  if (v.bar) {
+    const fill = el('i');
+    fill.style.background = BAR[v.color] || BAR.RED;
+    parts.push(el('div', { className: 'bossbar' }, mcLine(v.name), el('div', {}, fill)));
+  }
+  parts.push(el('div', { className: 'nametag' }, mcLine(v.name)), canvas,
+    el('div', { className: 'mobstats' }, ...[['#ff6b6b', '♥ ' + num(v.health)], ['#ffb454', '⚔ ' + num(v.damage)], ['#8ab4ff', '⛨ ' + num(v.armor)]].map(([c, text]) => {
+      const s = el('span', { textContent: text }); s.style.color = c; return s;
+    })));
+  stage.className = 'stage mob';
+  stage.replaceChildren(...parts);
 }
 
 function render() {
@@ -441,7 +578,9 @@ function render() {
   const tool = TOOLS[tab], v = values(tab);
   out.textContent = tool.yaml(v);
   preview.replaceChildren(...tool.preview(v).map(mcLine));
-  document.getElementById('filename').textContent = tool.file(v);
+  showStage(v);
+  document.getElementById('filename').textContent = tool.file(v) + (tool.command && out.textContent.length > 256 ? ' (' + out.textContent.length + ' chars: use a command block)' : '');
+  out.classList.toggle('wrap', !!tool.command);
 }
 
 function select() {
@@ -483,7 +622,7 @@ kindSelect.addEventListener('change', searchReference);
 
 document.getElementById('copyyaml').addEventListener('click', e => copyText(out.textContent, e.currentTarget));
 document.getElementById('download').addEventListener('click', () => {
-  const link = el('a', { href: URL.createObjectURL(new Blob([out.textContent + '\n'], { type: 'text/yaml' })), download: TOOLS[tab].file(values(tab)).split('/').pop() });
+  const link = el('a', { href: URL.createObjectURL(new Blob([(TOOLS[tab].command ? out.textContent.replace(/^\//gm, '') : out.textContent) + '\n'], { type: 'text/plain' })), download: TOOLS[tab].command ? tab + '.mcfunction' : TOOLS[tab].file(values(tab)).split('/').pop() });
   link.click();
   URL.revokeObjectURL(link.href);
 });
