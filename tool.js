@@ -39,8 +39,10 @@ function openMenu(input, filter) {
   // yang diawali teks ketikan muncul lebih dulu
   matches = term ? [...all.filter(o => o[0].toLowerCase().startsWith(term)), ...all.filter(o => !o[0].toLowerCase().startsWith(term) && o[0].toLowerCase().includes(term))] : all;
   active = -1;
+  // slot equipment bisa dikosongkan lewat pilihan paling atas
+  if (!term && input.closest('.eq-grid')) matches = [['', ''], ...matches];
   pop.replaceChildren(...matches.slice(0, LIMIT).map(([value, note], i) => {
-    const item = el('div', { className: 'opt' }, el('b', { textContent: value }), ...(note ? [el('small', { textContent: note })] : []));
+    const item = el('div', { className: 'opt' }, el('b', { textContent: value || '(empty)' }), ...(note ? [el('small', { textContent: note })] : []));
     item.addEventListener('mousedown', e => { e.preventDefault(); pick(i); });
     return item;
   }));
