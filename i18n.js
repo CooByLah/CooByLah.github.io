@@ -79,7 +79,8 @@ const ID = {
   "Strikethrough":"Coret",
   "+ Add color":"+ Tambah warna",
   "Random":"Acak",
-  "Reverse":"Balik"
+  "Reverse":"Balik",
+  "Click anywhere for music":"Klik di mana saja untuk musik"
 };
 
 const texts = [];

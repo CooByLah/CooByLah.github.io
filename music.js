@@ -218,7 +218,9 @@
     list);
   const toggle = btn('♫', 'Music player', () => { panel.hidden = !panel.hidden; });
   toggle.className = 'music-toggle';
-  const box = make('div', { className: 'music-box' }, panel, toggle);
+  // petunjuk kalau browser masih menahan suara
+  const hint = make('span', { className: 'music-hint', textContent: 'Click anywhere for music', hidden: true });
+  const box = make('div', { className: 'music-box' }, panel, make('div', { className: 'music-row' }, hint, toggle));
 
   function paint() {
     const on = audible();
@@ -227,6 +229,7 @@
     playButton.title = playButton.ariaLabel = on ? 'Stop' : 'Play';
     amount.textContent = volume + '%';
     toggle.classList.toggle('off', !on);
+    if (on) hint.hidden = true;
     [...list.children].forEach((li, i) => li.classList.toggle('on', i === index));
   }
 
@@ -243,6 +246,9 @@
   document.addEventListener('visibilitychange', () => { if (ctx && playing) document.hidden ? ctx.suspend() : ctx.resume(); });
   paint();
   document.body.appendChild(box);
-  // pindah halaman (mis. ke Tools): langsung lanjut tanpa menunggu klik
-  if (sessionStorage.getItem('musicLive') && localStorage.getItem('music') !== 'off') play(parseInt(sessionStorage.getItem('musicBar'), 10) || 0);
+  // coba langsung putar; kalau browser menahan, musik jalan di klik atau tombol pertama
+  if (localStorage.getItem('music') !== 'off') {
+    play(parseInt(sessionStorage.getItem('musicBar'), 10) || 0);
+    setTimeout(() => { hint.hidden = audible() || localStorage.getItem('music') === 'off'; }, 800);
+  }
 })();

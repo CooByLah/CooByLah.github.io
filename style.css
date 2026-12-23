@@ -318,3 +318,6 @@ p.cv { margin-top: 24px; }
 .music-panel li button { width: 100%; padding: 6px 10px; text-align: left; background: transparent; border-color: transparent; }
 .music-panel li.on button { color: var(--accent); background: #111a2c; }
 .music-panel ol { max-height: min(34vh, 260px); overflow-y: auto; scrollbar-width: thin; }
+.music-row { display: flex; align-items: center; gap: 8px; }
+.music-hint { padding: 6px 10px; font-size: .8rem; color: #e6e8ee; background: rgba(14,20,34,.95); border: 1px solid var(--accent); border-radius: 8px; }
+.music-hint[hidden] { display: none; }

@@ -62,7 +62,7 @@ document.querySelectorAll('[data-video]').forEach(card => {
   const ORDER = Object.keys(SCENES);
   const BY_TRACK = { 'Night Village': 'night', 'Morning Meadow': 'dawn', 'Rainy Cave': 'rain', 'Snow Peak': 'snow', 'Campfire': 'sunset', 'Ocean Drift': 'night',
     'Cherry Blossom': 'cherry', 'Desert Caravan': 'desert', 'Village Festival': 'sunset', 'Nether Glow': 'nether', 'End Void': 'end' };
-  const HOLD = 30000, FADE = 2500; // ganti suasana tiap 30 detik
+  const HOLD = 30000, FADE = 3500; // ganti suasana tiap 30 detik
 
   let w, h, stars, lands = {}, clouds, parts = {}, sheep, ground, shoot = null;
   let current = 'night', previous = null, fadeStart = 0, changedAt = 0;
@@ -140,17 +140,24 @@ document.querySelectorAll('[data-video]').forEach(card => {
     ctx.globalAlpha = 1;
   }
 
-  function drawSky(name, time, alpha) {
-    const scene = SCENES[name], sky = ctx.createLinearGradient(0, 0, 0, h);
+  const buffer = document.createElement('canvas');
+  function paintScene(g, name, time) {
+    const scene = SCENES[name], sky = g.createLinearGradient(0, 0, 0, h);
     scene.sky.forEach((color, i) => sky.addColorStop([0, .55, 1][i], color));
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
     for (let i = 0; i < stars.length && i < stars.length * scene.stars; i++) {
       const s = stars[i];
-      ctx.fillStyle = 'rgba(255,255,255,' + (.35 + .45 * Math.abs(Math.sin(time / 1400 + s.p))) + ')';
-      ctx.fillRect(s.x, s.y, s.s, s.s);
+      g.fillStyle = 'rgba(255,255,255,' + (.35 + .45 * Math.abs(Math.sin(time / 1400 + s.p))) + ')';
+      g.fillRect(s.x, s.y, s.s, s.s);
     }
-    ctx.drawImage(land(name), 0, 0);
+    g.drawImage(land(name), 0, 0);
+  }
+  function drawSky(name, time, alpha) {
+    if (alpha >= 1) return paintScene(ctx, name, time);
+    if (buffer.width !== w || buffer.height !== h) { buffer.width = w; buffer.height = h; }
+    paintScene(buffer.getContext('2d'), name, time);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(buffer, 0, 0);
     ctx.globalAlpha = 1;
   }
 
@@ -192,10 +199,11 @@ document.querySelectorAll('[data-video]').forEach(card => {
     last = time;
     if (!still && time - changedAt > HOLD) setScene(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]);
     if (previous && fadeStart === null) fadeStart = time;
-    const mix = previous ? Math.max(0, Math.min(1, (time - fadeStart) / FADE)) : 1;
+    const linear = previous ? Math.max(0, Math.min(1, (time - fadeStart) / FADE)) : 1;
+    const mix = linear * linear * (3 - 2 * linear);
     if (previous && mix < 1) drawSky(previous, time, 1);
     drawSky(current, time, mix);
-    if (mix >= 1) previous = null;
+    if (linear >= 1) previous = null;
     const scene = SCENES[current];
 
     // seberapa tampak sesuatu selama pergantian suasana (0..1)
@@ -220,7 +228,7 @@ document.querySelectorAll('[data-video]').forEach(card => {
         for (let i = 0; i < 10; i++) block(shoot.x + i * 8, shoot.y - i * 3.5, 3, 3, 'rgba(255,255,255,' + (.9 - i * .09) * (1 - shoot.t / 900) + ')');
         if (shoot.t > 900) shoot = null;
       }
-    } else shoot = null;
+    } else if (mix >= 1) shoot = null;
     const birds = seen(x => x.birds), walkers = seen(x => !x.bare && x.part !== 'rain');
     if (birds > 0) {
       ctx.globalAlpha = birds;
