@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Config Generator - CooByLah</title>
   <meta name="description" content="Generate MMOItems item and MythicMobs skill YAML in your browser.">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="nav">
@@ -32,6 +32,10 @@
       <p class="intro">Fill in the form, then copy the YAML into your server files. Always test on a test server first.</p>
       <div class="tabs"></div>
       <div class="presets"><span>Presets:</span></div>
+      <div class="reference" hidden>
+        <div class="refbar"><select id="refkind"></select><input id="refsearch" type="text" placeholder="Search: damage, potion, radius..." autocomplete="off"><span id="refcount"></span></div>
+        <div class="reflist" id="reflist"></div>
+      </div>
       <div class="tool">
         <div class="forms"></div>
         <div class="result">
@@ -46,8 +50,9 @@
   </main>
 
   <footer>&copy; 2026 CooByLah</footer>
-  <script src="script.js?v=3"></script>
-  <script src="tool.js?v=3"></script>
-  <script src="i18n.js?v=3"></script>
+  <script src="script.js?v=4"></script>
+  <script src="data.js?v=4"></script>
+  <script src="tool.js?v=4"></script>
+  <script src="i18n.js?v=4"></script>
 </body>
 </html>
