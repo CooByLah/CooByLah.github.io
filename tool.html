@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Config Generator - CooByLah</title>
+  <meta name="description" content="Generate MMOItems item and MythicMobs skill YAML in your browser.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">CooByLah</a>
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+      <nav class="menu">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#about">About</a>
+        <a href="index.html#services">Services</a>
+        <a href="index.html#experience">Experience</a>
+        <a href="index.html#projects">Projects</a>
+        <a href="index.html#resourcepacks">Resource Packs</a>
+        <a href="tool.html" class="active">Tools</a>
+        <a href="index.html#contact">Contact</a>
+      </nav>
+      <button class="lang" type="button">ID</button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h1>Config generator</h1>
+      <p class="intro">Fill in the form, then copy the YAML into your server files. Always test on a test server first.</p>
+      <div class="tabs">
+        <button class="btn primary" type="button" data-tab="item">MMOItems item</button>
+        <button class="btn" type="button" data-tab="skill">MythicMobs skill</button>
+      </div>
+      <div class="tool">
+        <form class="card" id="item">
+          <label><span>Item ID</span><input name="id" value="FLAME_BLADE"></label>
+          <label><span>Material</span><input name="material" value="NETHERITE_SWORD"></label>
+          <label><span>Display name</span><input name="name" value="&amp;cFlame Blade"></label>
+          <label><span>Attack damage</span><input name="damage" type="number" step="0.5" min="0" value="12"></label>
+          <label><span>Attack speed</span><input name="speed" type="number" step="0.1" min="0" value="1.6"></label>
+          <label><span>Crit chance (%)</span><input name="crit" type="number" min="0" value="10"></label>
+          <label><span>Custom model data</span><input name="cmd" type="number" min="0" value="1001"></label>
+          <label><span>Lore (one line each)</span><textarea name="lore" rows="3">&amp;7Forged in fire.</textarea></label>
+          <label class="check"><input name="unbreakable" type="checkbox" checked><span>Unbreakable</span></label>
+        </form>
+        <form class="card" id="skill" hidden>
+          <label><span>Skill name</span><input name="id" value="FlameBurst"></label>
+          <label><span>Cooldown (seconds)</span><input name="cooldown" type="number" step="0.5" min="0" value="5"></label>
+          <label><span>Damage</span><input name="damage" type="number" step="0.5" min="0" value="8"></label>
+          <label><span>Radius (blocks)</span><input name="radius" type="number" step="0.5" min="1" value="4"></label>
+          <label><span>Particle</span><select name="particle"><option>flame</option><option>soul_fire_flame</option><option>end_rod</option><option>crit</option><option>snowflake</option></select></label>
+          <label><span>Sound</span><select name="sound"><option>entity.blaze.shoot</option><option>entity.generic.explode</option><option>entity.player.attack.sweep</option><option>block.glass.break</option></select></label>
+        </form>
+        <div class="card output">
+          <pre id="yaml"></pre>
+          <button class="btn primary" id="copyyaml" type="button">Copy YAML</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 CooByLah</footer>
+  <script src="script.js"></script>
+  <script src="i18n.js"></script>
+  <script src="tool.js"></script>
+</body>
+</html>

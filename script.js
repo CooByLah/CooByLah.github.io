@@ -6,6 +6,7 @@ const burger = document.querySelector('.burger');
 const pages = [...new Set([...sections].map(s => s.dataset.page))];
 
 function show() {
+  if (!sections.length) return;
   let page = location.hash.slice(1);
   if (!pages.includes(page)) page = 'home';
   sections.forEach(s => { s.hidden = s.dataset.page !== page; });

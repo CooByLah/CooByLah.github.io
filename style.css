@@ -125,3 +125,27 @@ body::before {
 }
 .hero { background: none; }
 .card, .steps li { background: rgba(23,26,33,.86); }
+
+.badges { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin-top: 20px; }
+.badges li { border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 3px 14px; font-size: .9rem; font-weight: 600; }
+.chips i { font-style: normal; }
+.lang, .copy { background: none; border: 1px solid var(--line); border-radius: 8px; color: var(--text); cursor: pointer; font: inherit; font-size: .9rem; padding: 4px 12px; }
+.lang:hover, .copy:hover { border-color: var(--accent); }
+button.btn { background: transparent; cursor: pointer; font: inherit; }
+button.btn.primary { background: var(--accent); }
+.sub { margin: 36px 0 6px; font-size: 1.2rem; }
+.tpl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tpl-actions .btn { padding: 7px 14px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.tool { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.tool .card:hover { transform: none; }
+.tool label { display: block; margin-bottom: 12px; }
+.tool label span { display: block; color: var(--muted); font-size: .9rem; margin-bottom: 4px; }
+.tool input, .tool select, .tool textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+.tool .check { display: flex; gap: 8px; align-items: center; }
+.tool .check input { width: auto; }
+.tool .check span { margin: 0; }
+.output pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; margin-bottom: 14px; font-size: .88rem; line-height: 1.5; min-height: 200px; }
+
+@media (max-width: 720px) { .nav-inner { justify-content: flex-start; } .burger { margin-left: auto; } .menu { order: 3; } }
