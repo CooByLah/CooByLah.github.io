@@ -184,6 +184,7 @@
     schedule();
     timer = setInterval(schedule, 400);
     paint();
+    window.dispatchEvent(new CustomEvent('musictrack', { detail: TRACKS[index].name }));
   }
   function stop() {
     playing = false;
