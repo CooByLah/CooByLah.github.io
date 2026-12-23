@@ -103,7 +103,7 @@ main { min-height: 70vh; }
 
 /* latar belakang */
 body { position: relative; isolation: isolate; min-height: 100vh; background: #070b1a; }
-.sky { position: fixed; top: 0; left: 0; z-index: -1; display: block; pointer-events: none; }
+.sky { position: fixed; top: 0; left: 0; z-index: -1; display: block; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
 .hero { background: none; }
 .card, .steps li { background: rgba(14,20,34,.88); }
 .nav { background: rgba(7,11,26,.88); }

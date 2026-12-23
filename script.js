@@ -172,13 +172,13 @@ document.querySelectorAll('[data-video]').forEach(card => {
   function setScene(name) {
     changedAt = performance.now();
     if (still || !SCENES[name] || name === current) return;
-    previous = current; current = name; fadeStart = changedAt;
+    previous = current; current = name; fadeStart = null;
   }
   window.addEventListener('musictrack', e => setScene(BY_TRACK[e.detail]));
 
   function build() {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
+    w = canvas.width = canvas.clientWidth || window.innerWidth;
+    h = canvas.height = canvas.clientHeight || window.innerHeight;
     seed = 7;
     stars = Array.from({ length: Math.round(w * h / 8000) }, () => ({ x: rnd() * w, y: rnd() * h * 0.7, s: rnd() < 0.85 ? 2 : 3, p: rnd() * 6.28 }));
     lands = {}; parts = {}; ground = [];
@@ -191,19 +191,27 @@ document.querySelectorAll('[data-video]').forEach(card => {
     const dt = Math.min(100, time - last || 33);
     last = time;
     if (!still && time - changedAt > HOLD) setScene(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]);
-    const mix = previous ? Math.min(1, (time - fadeStart) / FADE) : 1;
+    if (previous && fadeStart === null) fadeStart = time;
+    const mix = previous ? Math.max(0, Math.min(1, (time - fadeStart) / FADE)) : 1;
     if (previous && mix < 1) drawSky(previous, time, 1);
     drawSky(current, time, mix);
     if (mix >= 1) previous = null;
     const scene = SCENES[current];
 
+    // seberapa tampak sesuatu selama pergantian suasana (0..1)
+    const seen = test => (test(scene) ? mix : 0) + (previous && test(SCENES[previous]) ? 1 - mix : 0);
     for (const c of clouds) {
       c.x += c.v * dt;
       if (c.x > w + c.size * 6) c.x = -c.size * 6;
-      ctx.fillStyle = scene.cloud;
-      ctx.fillRect(c.x, c.y, c.size * 6, c.size);
-      ctx.fillRect(c.x + c.size, c.y - c.size * .8, c.size * 3, c.size * .8);
+      for (const [name, alpha] of [[previous, 1 - mix], [current, mix]]) {
+        if (!name) continue;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = SCENES[name].cloud;
+        ctx.fillRect(c.x, c.y, c.size * 6, c.size);
+        ctx.fillRect(c.x + c.size, c.y - c.size * .8, c.size * 3, c.size * .8);
+      }
     }
+    ctx.globalAlpha = 1;
     // bintang jatuh
     if (scene.stars >= .6) {
       if (!shoot && Math.random() < dt / 5000) shoot = { x: rand(w * .2, w), y: rand(0, h * .3), t: 0 };
@@ -213,14 +221,18 @@ document.querySelectorAll('[data-video]').forEach(card => {
         if (shoot.t > 900) shoot = null;
       }
     } else shoot = null;
-    if (scene.birds) {
+    const birds = seen(x => x.birds), walkers = seen(x => !x.bare && x.part !== 'rain');
+    if (birds > 0) {
+      ctx.globalAlpha = birds;
       const x = (time * .04) % (w + 300) - 150, flap = Math.floor(time / 220) % 2 ? 3 : -3;
       [[0, 0], [-34, 18], [-60, -6]].forEach(([bx, by]) => {
         const px = x + bx, py = h * .2 + by + Math.sin(time / 800 + bx) * 6;
         block(px, py, 5, 3, '#14182a'); block(px - 6, py + flap, 6, 3, '#14182a'); block(px + 5, py + flap, 6, 3, '#14182a');
       });
     }
-    if (!scene.bare && scene.part !== 'rain') drawSheep(time, dt);
+    ctx.globalAlpha = walkers;
+    if (walkers > 0) drawSheep(time, dt);
+    ctx.globalAlpha = 1;
     if (previous) drawParticles(SCENES[previous].part, time, dt, 1 - mix);
     drawParticles(scene.part, time, dt, mix);
   }
@@ -234,7 +246,11 @@ document.querySelectorAll('[data-video]').forEach(card => {
   }
   draw(0);
   if (!still) requestAnimationFrame(loop);
-  window.addEventListener('resize', () => { build(); draw(performance.now()); });
+  window.addEventListener('resize', () => {
+    if (canvas.clientWidth === w && canvas.clientHeight === h) return;
+    build();
+    draw(performance.now());
+  });
 })();
 
 // Percikan blok kecil saat diklik (hanya mouse, hormati reduced motion)
