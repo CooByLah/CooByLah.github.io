@@ -74,3 +74,27 @@ main { min-height: 70vh; }
   .menu { display: none; width: 100%; flex-direction: column; }
   .menu.open { display: flex; }
 }
+
+.avatar { display: block; width: 112px; height: 112px; border-radius: 50%; border: 3px solid var(--accent); margin-bottom: 18px; }
+.video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; margin-bottom: 14px; }
+
+.timeline { list-style: none; border-left: 2px solid var(--line); margin-left: 6px; }
+.timeline li { position: relative; padding: 0 0 26px 24px; }
+.timeline li::before { content: ""; position: absolute; left: -8px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+.timeline time { color: var(--accent); font-weight: 700; }
+.timeline p { color: var(--muted); }
+
+.hero { background: radial-gradient(600px circle at 90% 0, rgba(95,211,138,.12), transparent 70%); }
+.card, .steps li { transition: transform .2s, border-color .2s; }
+.card:hover, .steps li:hover { transform: translateY(-4px); border-color: var(--accent); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+[data-page] { animation: fadeUp .5s ease both; }
+.grid > * { animation: fadeUp .5s ease backwards; }
+.grid > *:nth-child(2) { animation-delay: .08s; }
+.grid > *:nth-child(3) { animation-delay: .16s; }
+.grid > *:nth-child(4) { animation-delay: .24s; }
+.grid > *:nth-child(5) { animation-delay: .32s; }
+.grid > *:nth-child(6) { animation-delay: .4s; }
+
+@media (prefers-reduced-motion: reduce) { *, [data-page], .grid > * { animation: none !important; transition: none !important; } }

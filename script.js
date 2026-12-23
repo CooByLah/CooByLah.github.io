@@ -22,3 +22,17 @@ burger.addEventListener('click', () => {
 
 window.addEventListener('hashchange', show);
 show();
+
+// Video proyek: isi data-video="ID_YOUTUBE" di kartu pada index.html
+document.querySelectorAll('[data-video]').forEach(card => {
+  const id = card.dataset.video.trim();
+  if (!/^[\w-]{11}$/.test(id)) return;
+  const frame = document.createElement('iframe');
+  frame.className = 'video';
+  frame.src = 'https://www.youtube-nocookie.com/embed/' + id;
+  frame.title = card.querySelector('h3').textContent + ' demo';
+  frame.loading = 'lazy';
+  frame.allow = 'fullscreen; picture-in-picture';
+  frame.allowFullscreen = true;
+  card.prepend(frame);
+});
