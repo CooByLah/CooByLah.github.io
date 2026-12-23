@@ -34,29 +34,36 @@
         <button class="btn primary" type="button" data-tab="item">MMOItems item</button>
         <button class="btn" type="button" data-tab="skill">MythicMobs skill</button>
       </div>
+      <div class="presets"><span>Presets:</span></div>
       <div class="tool">
-        <form class="card" id="item">
-          <label><span>Item ID</span><input name="id" value="FLAME_BLADE"></label>
-          <label><span>Material</span><input name="material" value="NETHERITE_SWORD"></label>
-          <label><span>Display name</span><input name="name" value="&amp;cFlame Blade"></label>
-          <label><span>Attack damage</span><input name="damage" type="number" step="0.5" min="0" value="12"></label>
-          <label><span>Attack speed</span><input name="speed" type="number" step="0.1" min="0" value="1.6"></label>
-          <label><span>Crit chance (%)</span><input name="crit" type="number" min="0" value="10"></label>
-          <label><span>Custom model data</span><input name="cmd" type="number" min="0" value="1001"></label>
-          <label><span>Lore (one line each)</span><textarea name="lore" rows="3">&amp;7Forged in fire.</textarea></label>
-          <label class="check"><input name="unbreakable" type="checkbox" checked><span>Unbreakable</span></label>
-        </form>
-        <form class="card" id="skill" hidden>
-          <label><span>Skill name</span><input name="id" value="FlameBurst"></label>
-          <label><span>Cooldown (seconds)</span><input name="cooldown" type="number" step="0.5" min="0" value="5"></label>
-          <label><span>Damage</span><input name="damage" type="number" step="0.5" min="0" value="8"></label>
-          <label><span>Radius (blocks)</span><input name="radius" type="number" step="0.5" min="1" value="4"></label>
-          <label><span>Particle</span><select name="particle"><option>flame</option><option>soul_fire_flame</option><option>end_rod</option><option>crit</option><option>snowflake</option></select></label>
-          <label><span>Sound</span><select name="sound"><option>entity.blaze.shoot</option><option>entity.generic.explode</option><option>entity.player.attack.sweep</option><option>block.glass.break</option></select></label>
-        </form>
-        <div class="card output">
-          <pre id="yaml"></pre>
-          <button class="btn primary" id="copyyaml" type="button">Copy YAML</button>
+        <div>
+          <form class="card" id="item"><div class="fields">
+            <label><span>Item ID</span><input name="id" value="FLAME_BLADE"></label>
+            <label><span>Material</span><input name="material" value="NETHERITE_SWORD"></label>
+            <label class="wide"><span>Display name</span><input name="name" value="&amp;c&amp;lFlame Blade"></label>
+            <label><span>Attack damage</span><input name="damage" type="number" step="0.5" min="0" value="12"></label>
+            <label><span>Attack speed</span><input name="speed" type="number" step="0.1" min="0" value="1.6"></label>
+            <label><span>Crit chance (%)</span><input name="crit" type="number" min="0" value="10"></label>
+            <label><span>Custom model data</span><input name="cmd" type="number" min="0" value="1001"></label>
+            <label class="wide"><span>Lore (one line each)</span><textarea name="lore" rows="3">&amp;7Forged in fire.
+&amp;6Legendary</textarea></label>
+            <label class="check wide"><input name="unbreakable" type="checkbox" checked><span>Unbreakable</span></label>
+          </div></form>
+          <form class="card" id="skill" hidden><div class="fields">
+            <label class="wide"><span>Skill name</span><input name="id" value="FlameBurst"></label>
+            <label><span>Cooldown (seconds)</span><input name="cooldown" type="number" step="0.5" min="0" value="5"></label>
+            <label><span>Damage</span><input name="damage" type="number" step="0.5" min="0" value="8"></label>
+            <label><span>Radius (blocks)</span><input name="radius" type="number" step="0.5" min="1" value="4"></label>
+            <label><span>Particle</span><select name="particle"><option>flame</option><option>soul_fire_flame</option><option>end_rod</option><option>crit</option><option>snowflake</option></select></label>
+            <label class="wide"><span>Sound</span><select name="sound"><option>entity.blaze.shoot</option><option>entity.generic.explode</option><option>entity.player.attack.sweep</option><option>block.glass.break</option></select></label>
+          </div></form>
+        </div>
+        <div class="result">
+          <div class="preview" id="preview"></div>
+          <div class="file">
+            <header><span id="filename">sword.yml</span><button class="btn primary" id="copyyaml" type="button">Copy YAML</button></header>
+            <pre id="yaml"></pre>
+          </div>
         </div>
       </div>
     </section>

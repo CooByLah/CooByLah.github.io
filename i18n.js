@@ -25,7 +25,7 @@ const ID = {
   'Plan':'Rencana','We agree on scope, price and timeline.':'Kita sepakati cakupan, harga, dan jadwal.',
   'Build':'Pengerjaan','I develop it and show you progress.':'Saya kerjakan dan tunjukkan progresnya.',
   'Test and support':'Tes dan dukungan','We test together and I fix what comes up.':'Kita tes bersama dan saya perbaiki temuannya.',
-  'Server experience':'Pengalaman server','2026 – present':'2026 – sekarang','Developer · In development':'Developer · Tahap pengembangan','Developer · Server now closed':'Developer · Server sudah tutup',
+  'Server experience':'Pengalaman server','2026 – present':'2026 – sekarang','2024 – present':'2024 – sekarang','Developer · In development':'Developer · Tahap pengembangan','Developer · Server now closed':'Developer · Server sudah tutup',
   'Preparing the server for launch':'Menyiapkan server untuk rilis','Around 100 players on average':'Rata-rata sekitar 100 pemain','Around 500 players':'Sekitar 500 pemain',
   'Java plugin development':'Pengembangan plugin Java','MythicMobs mobs and skills':'Mob dan skill MythicMobs','MMOItems equipment':'Equipment MMOItems','Resource pack integration':'Integrasi resource pack',
   'Featured projects':'Proyek unggulan',
@@ -51,7 +51,7 @@ const ID = {
   // halaman tool
   'Config generator':'Generator config','Fill in the form, then copy the YAML into your server files. Always test on a test server first.':'Isi form, lalu salin YAML ke file servermu. Tes dulu di server percobaan.',
   'MMOItems item':'Item MMOItems','MythicMobs skill':'Skill MythicMobs','Item ID':'ID item','Material':'Material','Display name':'Nama tampilan','Attack damage':'Attack damage','Attack speed':'Attack speed','Crit chance (%)':'Peluang crit (%)','Custom model data':'Custom model data','Lore (one line each)':'Lore (satu baris per baris)','Unbreakable':'Tidak bisa rusak',
-  'Skill name':'Nama skill','Cooldown (seconds)':'Cooldown (detik)','Damage':'Damage','Radius (blocks)':'Radius (blok)','Particle':'Partikel','Sound':'Suara','Copy YAML':'Salin YAML'
+  'Skill name':'Nama skill','Cooldown (seconds)':'Cooldown (detik)','Damage':'Damage','Radius (blocks)':'Radius (blok)','Particle':'Partikel','Sound':'Suara','Copy YAML':'Salin YAML','Presets:':'Contoh siap pakai:'
 };
 
 const texts = [];

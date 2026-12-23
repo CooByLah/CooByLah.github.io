@@ -38,21 +38,89 @@ document.querySelectorAll('[data-video]').forEach(card => {
   card.prepend(frame);
 });
 
-// Latar: blok kecil melayang ke atas
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const sky = document.createElement('div');
-  sky.className = 'sky';
-  sky.setAttribute('aria-hidden', 'true');
-  const count = window.innerWidth < 720 ? 10 : 22;
-  for (let i = 0; i < count; i++) {
-    const block = document.createElement('i');
-    const size = 8 + Math.random() * 26;
-    block.style.width = block.style.height = size + 'px';
-    block.style.left = Math.random() * 100 + '%';
-    block.style.animationDuration = 18 + Math.random() * 24 + 's';
-    block.style.animationDelay = -Math.random() * 40 + 's';
-    if (i % 3 === 0) block.classList.add('blue');
-    sky.appendChild(block);
+// Latar: pemandangan malam bergaya blok (digambar sendiri di canvas)
+(() => {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'sky';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.prepend(canvas);
+  const ctx = canvas.getContext('2d');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, stars, land;
+
+  // angka acak tetap, supaya bentuk bukit tidak berubah tiap dimuat
+  let seed = 1;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  function build() {
+    seed = 7;
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    stars = Array.from({ length: Math.round(w * h / 9000) }, () =>
+      ({ x: rnd() * w, y: rnd() * h * 0.7, s: rnd() < 0.85 ? 2 : 3, p: rnd() * 6.28 }));
+    land = document.createElement('canvas');
+    land.width = w; land.height = h;
+    const g = land.getContext('2d');
+
+    // bulan kotak
+    const m = Math.max(36, Math.min(72, w * 0.05)), mx = w * 0.84, my = h * 0.16;
+    const glow = g.createRadialGradient(mx + m / 2, my + m / 2, m / 2, mx + m / 2, my + m / 2, m * 3.2);
+    glow.addColorStop(0, 'rgba(190,225,255,.28)'); glow.addColorStop(1, 'rgba(190,225,255,0)');
+    g.fillStyle = glow; g.fillRect(mx - m * 3, my - m * 3, m * 7, m * 7);
+    g.fillStyle = '#dcecff'; g.fillRect(mx, my, m, m);
+    g.fillStyle = '#b7d0ec';
+    g.fillRect(mx + m * .15, my + m * .2, m * .22, m * .22);
+    g.fillRect(mx + m * .55, my + m * .55, m * .3, m * .2);
+    g.fillRect(mx + m * .62, my + m * .14, m * .14, m * .14);
+
+    // bukit berlapis: belakang -> depan
+    [
+      { top: .76, amp: 4, size: 26, fill: '#16304a', cap: '#1f4263', trees: 0 },
+      { top: .84, amp: 3, size: 22, fill: '#11283a', cap: '#1d5045', trees: .07 },
+      { top: .92, amp: 2, size: 20, fill: '#0c1b26', cap: '#2b7a4b', trees: .09 }
+    ].forEach(layer => {
+      let level = 0, lastTree = -9;
+      for (let i = 0; i * layer.size < w; i++) {
+        if (rnd() < .45) level = Math.max(-layer.amp, Math.min(layer.amp, level + (rnd() < .5 ? -1 : 1)));
+        const x = i * layer.size, y = Math.round((h * layer.top + level * layer.size * .9) / 2) * 2;
+        g.fillStyle = layer.fill; g.fillRect(x, y, layer.size + 1, h - y);
+        g.fillStyle = layer.cap; g.fillRect(x, y, layer.size + 1, 6);
+        if (rnd() < layer.trees && i - lastTree > 3) {
+          lastTree = i;
+          const s = layer.size;
+          g.fillStyle = '#3a2a1e'; g.fillRect(x + s * .25, y - s * 2, s * .5, s * 2);
+          g.fillStyle = layer.cap;
+          g.fillRect(x - s, y - s * 3.4, s * 3, s * 1.5);
+          g.fillRect(x - s * .5, y - s * 4.4, s * 2, s * 1.1);
+        }
+      }
+    });
   }
-  document.body.prepend(sky);
-}
+
+  function draw(time) {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#070b1a'); sky.addColorStop(.55, '#0e1c36'); sky.addColorStop(1, '#1c3f5c');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    stars.forEach(s => {
+      ctx.fillStyle = 'rgba(255,255,255,' + (.35 + .45 * Math.abs(Math.sin(time / 1400 + s.p))) + ')';
+      ctx.fillRect(s.x, s.y, s.s, s.s);
+    });
+    ctx.drawImage(land, 0, 0);
+    // kunang-kunang
+    for (let i = 0; i < 18; i++) {
+      const x = ((i * 137.5 + time / 90 * (i % 3 + 1) / 2) % (w + 40)) - 20;
+      const y = h * (.72 + (i * 53 % 24) / 100) + Math.sin(time / 900 + i) * 14;
+      ctx.fillStyle = 'rgba(190,255,150,' + (.25 + .6 * Math.abs(Math.sin(time / 700 + i * 2))) + ')';
+      ctx.fillRect(x, y, 3, 3);
+    }
+  }
+
+  build();
+  let last = 0;
+  function loop(time) {
+    if (time - last > 50) { draw(time); last = time; }
+    requestAnimationFrame(loop);
+  }
+  if (still) draw(0); else { draw(0); requestAnimationFrame(loop); }
+  window.addEventListener('resize', () => { build(); draw(performance.now()); });
+})();
