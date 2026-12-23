@@ -94,7 +94,7 @@ const TEMPLATES = {
 function updateMail() {
   document.querySelectorAll('.tpl').forEach(card => {
     const [subject, body] = TEMPLATES[card.dataset.tpl][lang];
-    card.querySelector('.mail').href = 'mailto:liauwent1606@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    card.querySelector('.mail').href = 'mailto:coobylah@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
 }
 
