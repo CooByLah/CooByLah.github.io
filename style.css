@@ -1,0 +1,44 @@
+:root {
+  --bg: #0f1115;
+  --card: #171a21;
+  --line: #262b36;
+  --text: #e8eaf0;
+  --muted: #a0a7b8;
+  --accent: #5fd38a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; max-width: 1000px; margin: 0 auto; padding: 20px; }
+.brand { color: var(--text); font-weight: 700; }
+.nav nav a { color: var(--muted); margin-left: 18px; }
+
+main { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.15; margin: 8px 0 16px; }
+h2 { font-size: 1.6rem; margin-bottom: 18px; }
+h3 { margin-bottom: 6px; }
+.tag { color: var(--accent); font-weight: 600; }
+.lead { color: var(--muted); font-size: 1.15rem; max-width: 620px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn { border: 1px solid var(--line); border-radius: 8px; padding: 10px 20px; color: var(--text); }
+.btn:hover { border-color: var(--accent); text-decoration: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #08130c; font-weight: 600; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin-top: 20px; }
+.chips li { border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+.card p { color: var(--muted); margin-bottom: 12px; }
+.card ul { padding-left: 18px; font-size: .95rem; }
+
+.contact { list-style: none; margin-top: 16px; }
+.contact li { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
+.contact span { color: var(--muted); width: 100px; }
+
+footer { text-align: center; color: var(--muted); padding: 28px; }
