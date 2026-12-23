@@ -250,12 +250,18 @@ const TOOLS = {
       return out.join('\n');
     },
     preview(v) {
-      const title = s => s.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-      return [v.name, '', ...v.lore.split('\n').map(l => '&7' + l), '',
-        ...v.stats.filter(s => s.stat && s.value !== '').map(s => /^true$/i.test(s.value) ? '&9' + title(s.stat) : '&a' + title(s.stat) + ': ' + s.value),
-        ...enchantLines(v.enchants),
-        ...v.abilities.filter(a => a.ability).flatMap(a => ['', '&6Ability: ' + title(a.ability.toLowerCase()) + ' &e(' + a.mode.replace(/_/g, ' ') + ')', ...(a.cooldown ? ['&8Cooldown: ' + a.cooldown + 's'] : [])]),
-        ...vanillaLines(v.material), idLine(v.material)];
+      const rank = s => { const i = STAT_ORDER.indexOf(s.stat.trim().toLowerCase()); return i < 0 ? STAT_ORDER.length : i; };
+      const stats = v.stats.filter(s => s.stat && s.value !== '' && !/^(false|unbreakable)$/i.test(s.stat === 'unbreakable' ? s.stat : s.value))
+        .sort((x, y) => rank(x) - rank(y)).map(s => {
+          const format = STAT_LORE[s.stat.trim().toLowerCase()] || (/^true$/i.test(s.value) ? '&7■ ' + titleCase(s.stat) : '&7■ ' + titleCase(s.stat) + ': &f<plus>{value}');
+          return format.replace('<plus>', num(s.value) > 0 ? '+' : '').replace('{value}', s.value).replace('{effect}', s.value);
+        });
+      const TRIGGER = { RIGHT_CLICK: 'R.Click', LEFT_CLICK: 'L.Click', SHIFT_RIGHT_CLICK: 'Sneak + R.Click', SHIFT_LEFT_CLICK: 'Sneak + L.Click', ON_HIT: 'On-Hit', ATTACK: 'On-Hit', DAMAGED: 'When-Hit', WHEN_HIT: 'When-Hit' };
+      const abilities = v.abilities.filter(x => x.ability).flatMap(x => ['&8[&6' + (TRIGGER[x.mode] || titleCase(x.mode)) + '&8] &f&l' + titleCase(x.ability),
+        ...(x.cooldown ? ['&7Cooldown: &f' + x.cooldown + 's'] : [])]);
+      const lore = v.lore.split('\n').filter(l => l.trim()).map(l => '&7' + l);
+      const block = list => list.length ? ['', ...list] : [];
+      return [v.name, ...enchantLines(v.enchants), '&c' + titleCase(v.type), ...block(stats), ...block(abilities), ...block(lore), '', '&8minecraft:' + v.material.toLowerCase()];
     },
     presets: {
       'Flame Blade': { id: 'FLAME_BLADE', type: 'SWORD', material: 'NETHERITE_SWORD', name: '&c&lFlame Blade', lore: '&7Forged in fire.\n&6Legendary',
