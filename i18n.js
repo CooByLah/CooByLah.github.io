@@ -57,7 +57,16 @@ const ID = {
   "Download CV":"Unduh CV",
   "Fill in the form, then copy the config or command. Always test on a test server first.":"Isi form, lalu salin config atau command-nya. Selalu tes dulu di server test.", "Give item (command)":"Give item (command)", "Summon mob (command)":"Summon mob (command)", "Effects (command)":"Efek (command)", "Target":"Target", "Amount":"Jumlah", "Enchant glint":"Kilau enchant", "Enchants (up to 255)":"Enchant (sampai 255)", "Attribute modifiers":"Atribut tambahan", "+ Add attribute":"+ Tambah atribut", "Effects":"Efek", "+ Add effect":"+ Tambah efek", "Health (max 1024)":"Darah (maks 1024)", "Size (scale)":"Ukuran (scale)", "Never despawn":"Tidak despawn", "Glowing":"Menyala", "Hide particles":"Sembunyikan partikel", "Color":"Warna",
   "Need a custom skill, item or plugin?":"Butuh skill, item, atau plugin custom?", "I can build it for your server.":"Saya bisa buatkan untuk server kamu.", "Hire me":"Pakai jasa saya",
-  "Item and mob textures are loaded from a public asset archive and belong to Mojang Studios. Not affiliated with Mojang or Microsoft.":"Tekstur item dan mob dimuat dari arsip aset publik dan merupakan milik Mojang Studios. Tidak berafiliasi dengan Mojang atau Microsoft."
+  "Item and mob textures are loaded from a public asset archive and belong to Mojang Studios. Not affiliated with Mojang or Microsoft.":"Tekstur item dan mob dimuat dari arsip aset publik dan merupakan milik Mojang Studios. Tidak berafiliasi dengan Mojang atau Microsoft.",
+  "Equipment":"Perlengkapan",
+  "Main hand":"Tangan utama",
+  "Off hand":"Tangan kiri",
+  "Head":"Kepala",
+  "Chest":"Badan",
+  "Legs":"Kaki",
+  "Feet":"Sepatu",
+  "Clear":"Kosongkan",
+  "Armor shows on humanoid mobs. Custom item names are allowed.":"Armor tampil pada mob berbentuk manusia. Nama item custom boleh dipakai."
 };
 
 const texts = [];

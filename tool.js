@@ -199,7 +199,7 @@ const vanillaLines = material => {
   const stats = vanillaStats(material);
   return stats.length ? ['', '&7When ' + (/HELMET|CHESTPLATE|LEGGINGS|BOOTS/i.test(material) ? 'Equipped' : 'in Main Hand') + ':', ...stats.map(s => { const [name, n] = s.split(': '); return '&2 ' + n + ' ' + name; })] : [];
 };
-const idLine = material => '&8minecraft:' + material.toLowerCase();
+const idLine = () => '';
 
 // ---- definisi tiap generator ----
 const TOOLS = {
@@ -339,7 +339,7 @@ const TOOLS = {
         ...(lines(v.drops).length ? ['', '&eDrops:', ...lines(v.drops).map(d => '&7' + d)] : [])];
     },
     presets: {
-      'Flame Guard': { id: 'FlameGuard', type: 'WITHER_SKELETON', name: '&c&lFlame Guard', health: 500, damage: 12, armor: 8, color: 'RED', skills: [
+      'Flame Guard': { id: 'FlameGuard', type: 'WITHER_SKELETON', name: '&c&lFlame Guard', health: 500, damage: 12, armor: 8, color: 'RED', equip: 'NETHERITE_SWORD HAND\nNETHERITE_HELMET HEAD\nNETHERITE_CHESTPLATE CHEST\nNETHERITE_LEGGINGS LEGS\nNETHERITE_BOOTS FEET', skills: [
         { mechanic: 'skill', options: 's=FlameBurst', targeter: 'self', trigger: 'onTimer', interval: 100 },
         { mechanic: 'ignite', options: 'ticks=60', targeter: 'trigger', trigger: 'onAttack', chance: 0.3 }] },
       'Frost Golem': { id: 'FrostGolem', type: 'IRON_GOLEM', name: '&b&lFrost Golem', health: 1500, damage: 18, armor: 14, color: 'BLUE', equip: '', skills: [
@@ -483,10 +483,21 @@ function colorBar(key, form) {
   form.addEventListener('focusin', e => { if (e.target.name === 'name' || e.target.name === 'lore') target = e.target; });
   const picker = v => el('input', { type: 'color', value: v });
   const one = picker('#5fd38a'), from = picker('#ff5555'), to = picker('#ffaa00');
+  const COLOR_CODES = /<\/?gradient[^>]*>|<\/?#[0-9a-f]{6}>|&#[0-9a-f]{6}|&[0-9a-f]/gi;
+  const whole = (line, open, close) => {
+    if (!line.trim()) return line;
+    // tebal/miring ditaruh setelah kode warna, karena kode warna me-reset format
+    if (/^(&[lo]|<bold>|<italic>)$/.test(open)) {
+      if (line.includes(open)) return line;
+      const lead = line.match(/^(<gradient[^>]*>|<#[0-9a-f]{6}>|&#[0-9a-f]{6}|&[0-9a-f])*/i)[0];
+      return lead + open + line.slice(lead.length);
+    }
+    return open + line.replace(COLOR_CODES, '') + (close || '');
+  };
   const wrap = (open, close) => {
-    const a = target.selectionStart ?? target.value.length, b = target.selectionEnd ?? a, v = target.value;
-    const end = close && a === b ? v.length : b;
-    target.value = v.slice(0, a) + open + v.slice(a, end) + (close || '') + v.slice(end);
+    const a = target.selectionStart ?? 0, b = target.selectionEnd ?? a, v = target.value;
+    target.value = a === b ? v.split('\n').map(line => whole(line, open, close)).join('\n')
+      : v.slice(0, a) + open + v.slice(a, b) + (close || '') + v.slice(b);
     render();
   };
   const button = (text, run) => { const x = el('button', { type: 'button', textContent: text }); x.addEventListener('click', run); return x; };
@@ -496,6 +507,46 @@ function colorBar(key, form) {
     button('B', () => wrap(nexo ? '<bold>' : '&l')), button('I', () => wrap(nexo ? '<italic>' : '&o')),
     el('small', { textContent: '&#RRGGBB  <#RRGGBB>  rgb(r,g,b)' }));
   form.querySelector('.fields').prepend(bar);
+}
+
+const EQUIP_SLOTS = [
+  ['HAND', 'Main hand', 'dl-material'], ['OFFHAND', 'Off hand', 'dl-material'], ['HEAD', 'Head', 'dl-eq-head'],
+  ['CHEST', 'Chest', 'dl-eq-chest'], ['LEGS', 'Legs', 'dl-eq-legs'], ['FEET', 'Feet', 'dl-eq-feet']
+];
+const ARMOR_SETS = ['NETHERITE', 'DIAMOND', 'IRON', 'GOLDEN', 'CHAINMAIL', 'LEATHER'];
+const PIECES = { HEAD: 'HELMET', CHEST: 'CHESTPLATE', LEGS: 'LEGGINGS', FEET: 'BOOTS' };
+for (const [slot, piece] of Object.entries(PIECES)) datalist('dl-eq-' + slot.toLowerCase(), ARMOR_SETS.map(set => set + '_' + piece));
+
+function equipmentEditor(form) {
+  const area = form.elements.namedItem('equip');
+  area.closest('label').hidden = true;
+  const inputs = {};
+  const grid = el('div', { className: 'eq-grid' }, ...EQUIP_SLOTS.map(([slot, label, list]) => {
+    inputs[slot] = control([slot, label, 'text', '', { list, placeholder: 'empty' }]);
+    inputs[slot].removeAttribute('name');
+    return el('label', {}, el('span', { textContent: label }), inputs[slot]);
+  }));
+  const write = () => { area.value = EQUIP_SLOTS.filter(([s]) => inputs[s].value.trim()).map(([s]) => inputs[s].value.trim() + ' ' + s).join('\n'); };
+  const set = material => {
+    for (const [slot, piece] of Object.entries(PIECES)) inputs[slot].value = material ? material + '_' + piece : '';
+    if (!material) inputs.HAND.value = inputs.OFFHAND.value = '';
+    write();
+    render();
+  };
+  const sets = el('div', { className: 'eq-sets' }, ...[...ARMOR_SETS, ''].map(material => {
+    const b = el('button', { type: 'button', textContent: material ? titleCase(material) + ' set' : 'Clear' });
+    b.addEventListener('click', () => set(material));
+    return b;
+  }));
+  const box = el('div', { className: 'group wide equipment' }, el('h4', { textContent: 'Equipment' }), sets, grid,
+    el('small', { textContent: 'Armor shows on humanoid mobs. Custom item names are allowed.' }));
+  box.addEventListener('input', write);
+  area.closest('label').after(box);
+  form.syncEquip = () => {
+    for (const input of Object.values(inputs)) input.value = '';
+    for (const line of lines(area.value)) { const [item, slot = 'HAND'] = line.split(/\s+/); if (inputs[slot.toUpperCase()]) inputs[slot.toUpperCase()].value = item; }
+  };
+  form.syncEquip();
 }
 
 // ---- bangun tampilan ----
@@ -525,6 +576,7 @@ for (const [key, tool] of [...Object.entries(TOOLS), ['reference', { title: 'Ref
   holder.append(form);
   forms[key] = form;
   if (form.elements.namedItem('name')) colorBar(key, form);
+  if (form.elements.namedItem('equip')) equipmentEditor(form);
 }
 
 function fill(key, preset) {
@@ -535,6 +587,7 @@ function fill(key, preset) {
     if (type === 'checkbox') input.checked = !!next; else input.value = next;
   }
   for (const [name, group] of Object.entries(groups[key])) group.set(preset[name] || []);
+  if (forms[key].syncEquip) forms[key].syncEquip();
 }
 
 function values(key) {
@@ -559,33 +612,32 @@ function itemIcon(material) {
   return { img, url };
 }
 
-function inventory(v) {
+function itemSlot(v) {
   const { img, url } = itemIcon(v.material);
-  const full = el('div', { className: 'slot full' }, img);
+  const slot = el('div', { className: 'slot' }, img);
   if ((v.enchants && v.enchants.some(e => e.enchant)) || v.glint) {
     const glint = el('i', { className: 'glint' });
     glint.style.webkitMaskImage = glint.style.maskImage = 'url("' + url + '")';
-    full.append(glint);
+    slot.append(glint);
   }
-  if (num(v.count) > 1) full.append(el('b', { textContent: Math.round(num(v.count)) }));
-  const slots = Array.from({ length: 27 }, (_, i) => i === 11 ? full : el('div', { className: 'slot' }));
-  return el('div', { className: 'inv' }, el('span', { textContent: 'Inventory' }), el('div', { className: 'grid9' }, ...slots),
-    el('div', { className: 'grid9 hotbar' }, ...Array.from({ length: 9 }, () => el('div', { className: 'slot' }))));
+  if (num(v.count) > 1) slot.append(el('b', { textContent: Math.round(num(v.count)) }));
+  return el('div', { className: 'frame' }, slot);
 }
 
+const tooltip = el('canvas', { className: 'tooltip' });
 let drawn = '';
 function showStage(v) {
   stage.hidden = tab === 'skill' || tab === 'effect';
   if (stage.hidden) return;
   if (tab !== 'mob' && tab !== 'summon') {
     stage.className = 'stage item';
-    stage.replaceChildren(inventory(v));
+    stage.replaceChildren(itemSlot(v));
     drawn = '';
     return;
   }
   // "ITEM SLOT" per baris
   const equip = {};
-  for (const line of lines(v.equip)) { const [item, slot = 'HAND'] = line.split(/\s+/); equip[slot.toUpperCase()] = item.toUpperCase(); }
+  for (const line of lines(v.equip)) { const [item, slot = 'HAND'] = line.split(/\s+/); equip[slot.toUpperCase()] = item.toUpperCase().replace('MINECRAFT:', ''); }
   const parts = [];
   if (v.bar || tab === 'summon') {
     const fill = el('i');
@@ -612,7 +664,10 @@ function render() {
   if (!TOOLS[tab]) return;
   const tool = TOOLS[tab], v = values(tab);
   out.textContent = tool.yaml(v);
-  preview.replaceChildren(...tool.preview(v).map(mcLine));
+  const tip = tool.preview(v);
+  preview.replaceChildren(...tip.map(mcLine));
+  if (!tooltip.isConnected) preview.before(tooltip);
+  drawTooltip(tooltip, preview, tip);
   showStage(v);
   const commands = out.textContent.split('\n'), longest = Math.max(...commands.map(c => c.length));
   const note = !tool.command ? '' : commands.length > 1 ? ' (' + commands.length + ' commands: one per command block)' : longest > 256 ? ' (' + longest + ' chars: use a command block)' : '';

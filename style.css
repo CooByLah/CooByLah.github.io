@@ -246,16 +246,12 @@ button.btn.primary { background: var(--accent); }
 .result::-webkit-scrollbar { display: none; }
 .preview, .stage, .nametag, .bossbar, .mobstats { font-family: "Pixelify Sans", ui-monospace, Consolas, monospace; }
 .preview { background: #100010; border: 2px solid #100010; border-radius: 3px; box-shadow: inset 0 0 0 2px #3a0a8c; font-size: 1.02rem; line-height: 1.35; padding: 12px 14px; text-shadow: 2px 2px 0 rgba(0,0,0,.75); }
-.stage.item { display: block; padding: 0; background: none; border: 0; }
-.inv { background: #c6c6c6; border: 3px solid; border-color: #fff #555 #555 #fff; border-radius: 4px; padding: 10px 12px 12px; color: #3f3f3f; }
-.inv > span { display: block; margin-bottom: 6px; font-size: 1rem; }
-.grid9 { display: grid; grid-template-columns: repeat(9, 1fr); }
-.hotbar { margin-top: 8px; }
-.inv .slot { width: auto; height: auto; aspect-ratio: 1; display: grid; place-items: center; position: relative; background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; overflow: visible; }
-.inv .slot.full { background: #c5c5c5; }
-.inv .icon { width: 100%; height: 100%; image-rendering: pixelated; grid-area: 1 / 1; }
-.inv .slot b { position: absolute; right: 1px; bottom: -2px; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; font-size: .95rem; }
-.inv .glint { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(170,90,255,.75) 45%, rgba(220,170,255,.6) 55%, transparent 80%); background-size: 260% 260%; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; image-rendering: pixelated; animation: glint 2.4s linear infinite; }
+.stage.item { display: flex; justify-content: center; padding: 0; background: none; border: 0; }
+.frame { background: #c6c6c6; border: 3px solid; border-color: #fff #555 #555 #fff; border-radius: 4px; padding: 10px; }
+.frame .slot { width: 72px; height: 72px; position: relative; display: grid; place-items: center; padding: 4px; background: #8b8b8b; border: 3px solid; border-color: #373737 #fff #fff #373737; border-radius: 0; }
+.frame .icon { width: 58px; height: 58px; image-rendering: pixelated; }
+.frame b { position: absolute; right: 2px; bottom: -2px; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; }
+.frame .glint { position: absolute; inset: 4px; background: linear-gradient(115deg, transparent 20%, rgba(170,90,255,.75) 45%, rgba(220,170,255,.6) 55%, transparent 80%); background-size: 260% 260%; -webkit-mask: center / 58px 58px no-repeat; mask: center / 58px 58px no-repeat; animation: glint 2.4s linear infinite; }
 .stage.mob { position: relative; overflow: hidden; gap: 6px; border: 3px solid #000; border-radius: 4px; image-rendering: pixelated;
   background: url(https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/block/grass_block_side.png) left bottom 16px / 32px 32px repeat-x,
     url(https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/block/dirt.png) left bottom -16px / 32px 32px repeat-x,
@@ -273,3 +269,11 @@ button.btn.primary { background: var(--accent); }
 .stats div span { display: block; font-size: .72rem; letter-spacing: 0; line-height: 1.4; }
 @media (min-width: 721px) { .stats div span { white-space: nowrap; } }
 .stats div { padding-left: 6px; padding-right: 6px; }
+.tooltip { display: block; margin: 0 auto 12px; max-width: 100%; height: auto; image-rendering: pixelated; }
+.tooltip[hidden], .preview[hidden] { display: none; }
+.equipment h4 { margin: 0; }
+.eq-sets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.eq-sets button { padding: 4px 10px; font: inherit; font-size: .78rem; color: var(--text, #e6e8ee); background: #111a2c; border: 1px solid var(--line); border-radius: 8px; }
+.eq-sets button:hover { border-color: var(--accent); }
+.eq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.equipment small { display: block; margin-top: 6px; color: var(--muted); }
