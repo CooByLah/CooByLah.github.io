@@ -36,3 +36,22 @@ document.querySelectorAll('[data-video]').forEach(card => {
   frame.allowFullscreen = true;
   card.prepend(frame);
 });
+
+// Latar: blok kecil melayang ke atas
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const sky = document.createElement('div');
+  sky.className = 'sky';
+  sky.setAttribute('aria-hidden', 'true');
+  const count = window.innerWidth < 720 ? 10 : 22;
+  for (let i = 0; i < count; i++) {
+    const block = document.createElement('i');
+    const size = 8 + Math.random() * 26;
+    block.style.width = block.style.height = size + 'px';
+    block.style.left = Math.random() * 100 + '%';
+    block.style.animationDuration = 18 + Math.random() * 24 + 's';
+    block.style.animationDelay = -Math.random() * 40 + 's';
+    if (i % 3 === 0) block.classList.add('blue');
+    sky.appendChild(block);
+  }
+  document.body.prepend(sky);
+}

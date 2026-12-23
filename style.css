@@ -98,3 +98,30 @@ main { min-height: 70vh; }
 .grid > *:nth-child(6) { animation-delay: .4s; }
 
 @media (prefers-reduced-motion: reduce) { *, [data-page], .grid > * { animation: none !important; transition: none !important; } }
+
+.period { color: var(--accent) !important; font-weight: 700; font-size: .9rem; margin-bottom: 4px !important; }
+
+/* latar belakang */
+body { position: relative; isolation: isolate; min-height: 100vh; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(700px circle at 85% 5%, rgba(95,211,138,.16), transparent 60%),
+    radial-gradient(700px circle at 5% 90%, rgba(70,170,230,.14), transparent 60%),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 40px 40px;
+}
+.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sky i {
+  position: absolute; top: 100%; border-radius: 3px; opacity: 0;
+  border: 1px solid rgba(95,211,138,.55); background: rgba(95,211,138,.10);
+  animation: rise linear infinite;
+}
+.sky i.blue { border-color: rgba(95,212,234,.55); background: rgba(95,212,234,.10); }
+@keyframes rise {
+  0% { transform: translateY(0) rotate(0); opacity: 0; }
+  10%, 80% { opacity: .7; }
+  100% { transform: translateY(-115vh) rotate(220deg); opacity: 0; }
+}
+.hero { background: none; }
+.card, .steps li { background: rgba(23,26,33,.86); }
