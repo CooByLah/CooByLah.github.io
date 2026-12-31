@@ -1,4 +1,4 @@
-// Generator config MMOItems, MythicMobs dan Nexo. Daftar pilihannya ada di data.js
+// Generator config MMOItems dan MythicMobs. Daftar pilihannya ada di data.js
 const D = window.DATA;
 const q = v => "'" + String(v).replace(/[\r\n]+/g, ' ').replace(/'/g, "''") + "'";
 const safe = s => (/: | #|^[\s'"&*!|>%@`{}\[\],?-]|:$/.test(s) ? q(s) : s); // baris list YAML
@@ -354,45 +354,11 @@ const TOOLS = {
         { mechanic: 'skill', options: 's=FrostNova', targeter: 'self', trigger: 'onDamaged', chance: 0.2 },
         { mechanic: 'message', options: 'm="The golem awakens!"', targeter: 'PlayersInRadius', targs: 'r=20', trigger: 'onSpawn' }] }
     }
-  },
-  nexo: {
-    title: 'Nexo item',
-    fields: [
-      ['id', 'Item ID', 'text', 'flame_blade'], ['material', 'Material', 'text', 'NETHERITE_SWORD', { list: 'dl-material' }],
-      ['name', 'Display name', 'text', '<red>Flame Blade', { wide: true }], ['texture', 'Texture path', 'text', 'mypack:item/flame_blade'], ['model', 'Model path (optional)', 'text', ''],
-      ['parent', 'Parent model', 'select', 'item/handheld', { options: ['item/handheld', 'item/generated'] }], ['cmd', 'Custom model data', 'number', 1001],
-      ['slot', 'Wearable slot', 'select', 'none', { options: ['none', 'HEAD', 'CHEST', 'LEGS', 'FEET', 'OFF_HAND'] }], ['stack', 'Max stack size', 'number', ''],
-      ['lore', 'Lore (one line each)', 'textarea', '', { wide: true }], ['unbreakable', 'Unbreakable', 'checkbox', false]
-    ],
-    rows: {},
-    file: () => 'Nexo/items/items.yml',
-    yaml(v) {
-      const path = s => s.trim().toLowerCase().replace(/[^a-z0-9_.:\/-]/g, '_');
-      const out = [ident(v.id, 'my_item').toLowerCase() + ':', '  itemname: ' + q(toMini(v.name)), '  material: ' + ident(v.material, 'PAPER').toUpperCase()];
-      if (lines(v.lore).length) out.push('  lore:', ...lines(v.lore).map(l => '  - ' + q(toMini(l))));
-      if (v.unbreakable) out.push('  unbreakable: true');
-      if (v.slot !== 'none' || num(v.stack)) {
-        out.push('  Components:');
-        if (num(v.stack)) out.push('    max_stack_size: ' + num(v.stack));
-        if (v.slot !== 'none') out.push('    equippable:', '      slot: ' + v.slot);
-      }
-      out.push('  Pack:');
-      if (v.model.trim()) out.push('    model: ' + path(v.model));
-      else out.push('    generate_model: true', '    parent_model: ' + v.parent, '    texture: ' + path(v.texture));
-      if (num(v.cmd)) out.push('    custom_model_data: ' + Math.round(num(v.cmd)));
-      return out.join('\n');
-    },
-    preview(v) { return [v.name, ...lines(v.lore).map(l => '&7' + l), idLine(v.material)]; },
-    presets: {
-      'Sword': { id: 'flame_blade', material: 'NETHERITE_SWORD', name: '<red>Flame Blade', texture: 'mypack:item/flame_blade', parent: 'item/handheld', slot: 'none' },
-      'Hat': { id: 'star_crown', material: 'PAPER', name: '<yellow>Star Crown', model: 'mypack:item/star_crown', slot: 'HEAD', stack: 1 }
-    }
   }
 };
 
 // ---- tombol warna ----
-function colorBar(key, form) {
-  const nexo = key === 'nexo';
+function colorBar(form) {
   let target = form.elements.namedItem('name');
   form.addEventListener('focusin', e => { if (e.target.name === 'name' || e.target.name === 'lore') target = e.target; });
   const picker = v => el('input', { type: 'color', value: v });
@@ -416,9 +382,9 @@ function colorBar(key, form) {
   };
   const button = (text, run) => { const x = el('button', { type: 'button', textContent: text }); x.addEventListener('click', run); return x; };
   const bar = el('div', { className: 'colorbar wide' },
-    one, button('Color', () => wrap(nexo ? '<' + one.value + '>' : '&#' + one.value.slice(1))),
+    one, button('Color', () => wrap('&#' + one.value.slice(1))),
     from, to, button('Gradient', () => wrap('<gradient:' + from.value + ':' + to.value + '>', '</gradient>')),
-    button('B', () => wrap(nexo ? '<bold>' : '&l')), button('I', () => wrap(nexo ? '<italic>' : '&o')),
+    button('B', () => wrap('&l')), button('I', () => wrap('&o')),
     el('small', { textContent: '&#ff3c3c  <#ff3c3c>  rgb(255,60,60)' }));
   form.querySelector('.fields').prepend(bar);
 }
@@ -491,7 +457,7 @@ for (const [key, tool] of [...Object.entries(TOOLS), ['rgb', { title: 'RGB gradi
   form.addEventListener('submit', e => e.preventDefault());
   holder.append(form);
   forms[key] = form;
-  if (form.elements.namedItem('name')) colorBar(key, form);
+  if (form.elements.namedItem('name')) colorBar(form);
   if (form.elements.namedItem('equip')) equipmentEditor(form);
 }
 

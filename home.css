@@ -67,6 +67,11 @@ a { color: inherit; text-underline-offset: 3px; }
 .side dl div { padding: 15px 0; border-top: 2px solid rgba(255, 255, 255, .08); }
 dt { font: 600 1.18rem/1.25 var(--head); }
 dd { margin: 4px 0 0; color: var(--soft); }
+.price { align-self: stretch; justify-self: stretch; width: 100%; box-sizing: border-box; margin: 4px 0 20px; padding: 14px 18px; border: 2px solid #060c18; border-radius: 6px; background: rgba(6, 12, 24, .45); }
+.price p { display: flex; max-width: none; justify-content: space-between; gap: 16px; margin: 0 0 6px; }
+.price span { flex: 1; min-width: 0; }
+.price b { flex: none; color: var(--accent); white-space: nowrap; }
+.price small { font-size: .9rem; opacity: .75; }
 .stack, .kind { font-weight: 600; color: var(--accent); }
 
 /* karya */

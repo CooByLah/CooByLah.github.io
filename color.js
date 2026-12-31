@@ -89,13 +89,6 @@ function toLegacy(text) {
   }
   return out;
 }
-// Nexo memakai MiniMessage: ubah kode & menjadi tag, gradient dibiarkan
-function toMini(text) {
-  return normalize(text).replace(/&([0-9a-fk-or])/gi, (m, c) => {
-    const k = c.toLowerCase();
-    return MC[k] ? '<' + MC[k][0] + '>' : STYLES[k] ? '<' + STYLES[k] + '>' : '<reset>';
-  });
-}
 // MythicMobs: kode & tetap, hex menjadi <#rrggbb>
 const toMythic = text => normalize(text);
 // komponen teks untuk command vanilla (SNBT)
@@ -126,4 +119,4 @@ function mcLine(text) {
   }
   return line;
 }
-if (typeof module !== 'undefined') module.exports = { parseColor, toLegacy, toMini, toMythic, toComponent };
+if (typeof module !== 'undefined') module.exports = { parseColor, toLegacy, toMythic, toComponent };

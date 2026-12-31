@@ -54,13 +54,13 @@
 
   const HINT = {
     website: ['What is it for, how many pages, and any site you like the look of', 'Untuk apa, berapa halaman, dan contoh situs yang kamu suka'],
-    webapp: ['Who uses it, what they do in it, and what data it stores', 'Siapa pemakainya, apa yang mereka lakukan, dan data apa yang disimpan'],
+    webapp: ['What it should do, who uses it, and an example if you have one', 'Fungsinya apa, siapa pemakainya, dan contoh kalau ada'],
     plugin: ['Server version, the feature you want, and plugins it must work with', 'Versi server, fitur yang diinginkan, dan plugin yang harus cocok'],
     pack: ['Server version, Nexo / ItemsAdder / Oraxen, and the number of items', 'Versi server, Nexo / ItemsAdder / Oraxen, dan jumlah item'],
     team: ['Server or company name, the role, and hours per week', 'Nama server atau perusahaan, posisi, dan jam per minggu']
   };
   const TITLE = {
-    website: ['Website project', 'Proyek website'], webapp: ['Web app project', 'Proyek aplikasi web'], plugin: ['Minecraft plugin', 'Plugin Minecraft'],
+    website: ['Website project', 'Proyek website'], webapp: ['Web tool project', 'Proyek alat web'], plugin: ['Minecraft plugin', 'Plugin Minecraft'],
     pack: ['Resource pack setup', 'Pemasangan resource pack'], team: ['Developer position', 'Lowongan developer']
   };
   const about = $('#b-about'), budget = $('#b-budget'), when = $('#b-when'), status = $('.status');
@@ -105,11 +105,11 @@
     status.textContent = say('If no email app opened, copy the message instead.', 'Kalau aplikasi email tidak terbuka, salin saja pesannya.');
   });
   $('#copy-brief').addEventListener('click', () => copy(message(), ok => {
-    status.textContent = ok ? say('Copied. Send it to CooBy on Discord.', 'Tersalin. Kirim ke CooBy di Discord.') : say('Copying was blocked by the browser.', 'Browser menolak penyalinan.');
+    status.textContent = ok ? say('Copied. Send it to coobylah on Discord.', 'Tersalin. Kirim ke coobylah di Discord.') : say('Copying was blocked by the browser.', 'Browser menolak penyalinan.');
   }));
-  $('#copy-discord').addEventListener('click', e => copy('CooBy', ok => {
+  $('#copy-discord').addEventListener('click', e => copy('coobylah', ok => {
     const b = e.target;
-    b.textContent = ok ? say('Copied', 'Tersalin') : 'CooBy';
+    b.textContent = ok ? say('Copied', 'Tersalin') : 'coobylah';
     setTimeout(() => { b.textContent = say('Copy', 'Salin'); }, 1500);
   }));
   translate();
