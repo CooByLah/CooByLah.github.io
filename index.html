@@ -3,294 +3,202 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CooByLah - Minecraft Plugin Developer</title>
-  <meta name="description" content="Freelance Minecraft developer: Java/Paper plugins and resource pack integration with Nexo, ItemsAdder and Oraxen.">
-  <link rel="stylesheet" href="style.css?v=37">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&display=swap">
+  <title>CooByLah - Web and Minecraft developer</title>
+  <meta name="description" content="Freelance developer for websites, web apps and Minecraft plugins. Front end, back end and database. Commissions are open.">
+  <meta name="theme-color" content="#6fd3ea">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://coobylah.github.io/">
+  <meta property="og:title" content="CooByLah - Web and Minecraft developer">
+  <meta property="og:description" content="Websites, web apps and Minecraft plugins, built to order. Commissions are open.">
+  <meta property="og:image" content="https://coobylah.github.io/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="avatar.svg" type="image/svg+xml">
+  <script>
+    // alamat lama (#tools/...) sekarang punya halaman sendiri
+    if (/^#tools/.test(location.hash)) location.replace('tool.html' + location.hash);
+  </script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;800&family=JetBrains+Mono:wght@700&display=swap">
+  <link rel="stylesheet" href="home.css?v=40">
 </head>
 <body>
-  <header class="nav">
-    <div class="nav-inner">
-      <a class="brand" href="#home" aria-label="coob.dev">coob<b>.dev</b><i aria-hidden="true"></i></a>
-      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false">&#9776;</button>
-      <nav class="menu">
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#services">Services</a>
-        <a href="#experience">Experience</a>
-        <a href="#projects">Projects</a>
-        <a href="#resourcepacks">Resource Packs</a>
-        <a href="#tools">Tools</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <button class="lang" type="button">ID</button>
-    </div>
+  <a class="skip" href="#main" data-id="Langsung ke isi">Skip to content</a>
+  <header class="top band">
+    <a class="brand" href="#home" aria-label="coob.dev">coob<b>.dev</b><i aria-hidden="true"></i></a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-id="Menu">Menu</button>
+    <nav id="menu" class="menu">
+      <a href="#services" data-id="Layanan">Services</a>
+      <a href="#work" data-id="Karya">Work</a>
+      <a href="#about" data-id="Tentang">About</a>
+      <a href="tool.html" data-id="Alat gratis">Free tools</a>
+      <a class="btn small" href="#contact" data-id="Mulai proyek">Start a project</a>
+    </nav>
+    <button class="lang" type="button" aria-label="Ganti ke Bahasa Indonesia">ID</button>
   </header>
 
-
-  <main>
-    <section class="hero" data-page="home">
-      <img class="avatar" src="avatar.svg" alt="CooByLah logo" width="112" height="112">
-      <p class="tag">Available for freelance work &middot; GMT+7</p>
-      <h1>Minecraft Plugin Developer</h1>
-      <p class="lead">I build custom gameplay systems for Paper servers in Java and set up resource pack content with Nexo, ItemsAdder and Oraxen.</p>
-      <ul class="badges"><li>Detail-oriented</li><li>Friendly</li><li>Responsive</li></ul>
-      <div class="actions">
-        <a class="btn primary" href="#projects">View projects</a>
-        <a class="btn" href="#contact">Contact me</a>
-        <a class="btn" href="CV_CooBy_Developer.pdf" download>Download CV</a>
-      </div>
-    </section>
-
-    <section class="stats" data-page="home">
-      <div><b>4</b><span>years with Minecraft servers</span></div>
-      <div><b>2025</b><span>coding Java since</span></div>
-      <div><b>3</b><span>servers as developer</span></div>
-      <div><b>800</b><span>peak players on one server</span></div>
-    </section>
-
-    <section id="journey" data-page="about">
-      <h2>Journey</h2>
-      <ol class="timeline">
-        <li><time>2022</time><h3>Started with Minecraft servers</h3><p>Began working with Minecraft server setup and configuration.</p></li>
-        <li><time>2024</time><h3>Server developer</h3><p>Joined Kampung Eles and KandangAlwi as a developer.</p></li>
-        <li><time>2025</time><h3>Started Java development</h3><p>Moved from configuring plugins to writing my own.</p></li>
-        <li><time>2026</time><h3>Gameplay systems and resource packs</h3><p>Built farming, NPC worker, ranching, banking and pet systems, and integrated resource pack content.</p></li>
-        <li><time>Now</time><h3>Available for freelance work</h3><p>Open to plugin development and server projects.</p></li>
-      </ol>
-    </section>
-
-    <section id="services" data-page="services">
-      <h2>What I can do for your server</h2>
-      <div class="grid">
-        <article class="card"><h3>Custom plugins</h3><p>Gameplay systems written for your server: GUIs, progression, economy and mini features.</p></article>
-        <article class="card"><h3>Resource pack content</h3><p>Items, weapons, tools, armor and furniture set up with Nexo, ItemsAdder or Oraxen.</p></article>
-        <article class="card"><h3>Items and skills</h3><p>MMOItems weapons and sets with MythicMobs and MythicLib skills.</p></article>
-        <article class="card"><h3>Server configuration</h3><p>Menus, shops, scoreboards, kits, rewards and permissions.</p></article>
-        <article class="card"><h3>Bug fixing</h3><p>Reading logs, tracking down plugin conflicts, broken textures and duplication issues.</p></article>
-        <article class="card"><h3>Bedrock friendliness</h3><p>Menus and interactions adjusted so Bedrock players can use them too.</p></article>
-      </div>
-    </section>
-
-    <section id="about" data-page="about">
-      <h2>About</h2>
-      <p>I have 4 years of experience with Minecraft servers and started coding in Java in 2025. I like turning server ideas into systems that players use every day, with a focus on clear menus, Bedrock support and protection against item duplication.</p>
-      <div class="skills">
-        <div><h4>Development</h4><ul class="chips"><li><i aria-hidden="true">☕</i> Java</li><li><i aria-hidden="true">🟨</i> JavaScript</li><li><i aria-hidden="true">🌐</i> HTML</li><li><i aria-hidden="true">🎨</i> CSS</li><li><i aria-hidden="true">🐍</i> Python</li><li><i aria-hidden="true">📄</i> Paper API</li><li><i aria-hidden="true">🗄️</i> SQLite</li><li><i aria-hidden="true">⚙️</i> YAML</li><li><i aria-hidden="true">🪟</i> Custom GUIs</li></ul></div>
-        <div><h4>Resource packs</h4><ul class="chips"><li><i aria-hidden="true">💎</i> Nexo</li><li><i aria-hidden="true">➕</i> ItemsAdder</li><li><i aria-hidden="true">🔶</i> Oraxen</li><li><i aria-hidden="true">🔢</i> Custom Model Data</li><li><i aria-hidden="true">🔊</i> Custom fonts and sounds</li></ul></div>
-        <div><h4>Plugins I work with</h4><ul class="chips"><li><i aria-hidden="true">👹</i> MythicMobs</li><li><i aria-hidden="true">⚔️</i> MMOItems</li><li><i aria-hidden="true">✨</i> MythicLib</li><li><i aria-hidden="true">🧊</i> ModelEngine</li><li><i aria-hidden="true">💰</i> Vault</li><li><i aria-hidden="true">🔤</i> PlaceholderAPI</li><li><i aria-hidden="true">📋</i> zMenu</li><li><i aria-hidden="true">🛒</i> ShopGUIPlus</li><li><i aria-hidden="true">📈</i> AuraSkills</li></ul></div>
-      </div>
-
-    </section>
-
-    <section id="experience" data-page="experience">
-      <h2>Server experience</h2>
-      <div class="grid">
-        <article class="card">
-          <p class="period">2026 &ndash; present</p>
-          <h3>Blockwave</h3>
-          <p>Developer &middot; In development</p>
-          <ul>
-            <li>Preparing the server for launch</li>
-            <li>Java plugin development</li>
-            <li>MythicMobs mobs and skills</li>
-            <li>MMOItems equipment</li>
-            <li>Resource pack integration</li>
-          </ul>
-        </article>
-        <article class="card">
-          <p class="period">2024 &ndash; present</p>
-          <h3>KandangAlwi</h3>
-          <p>Developer</p>
-          <ul>
-            <li>100–300 players on average, up to 800 at peak (2024)</li>
-            <li>Java plugin development</li>
-            <li>MythicMobs mobs and skills</li>
-            <li>MMOItems equipment</li>
-            <li>Resource pack integration</li>
-          </ul>
-        </article>
-        <article class="card">
-          <p class="period">2024 &ndash; 2025</p>
-          <h3>Kampung Eles</h3>
-          <p>Developer &middot; Server now closed</p>
-          <ul>
-            <li>Around 500 players</li>
-            <li>Java plugin development</li>
-            <li>MythicMobs mobs and skills</li>
-            <li>MMOItems equipment</li>
-            <li>Resource pack integration</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <section id="projects" data-page="projects">
-      <h2>Featured projects</h2>
-      <div class="grid">
-        <article class="card" data-video="">
-          <h3>CoobyHarvest</h3>
-          <p>A custom farming system with seasons and crop quality.</p>
-          <ul>
-            <li>Custom crops with visual growth stages and 1&ndash;5 star quality</li>
-            <li>38 fruit trees that grow gradually</li>
-            <li>Edible fruit with potion effects</li>
-            <li>Separate visuals for Bedrock players</li>
-          </ul>
-        </article>
-
-        <article class="card" data-video="">
-          <h3>CoobyWorkers</h3>
-          <p>Hireable NPCs that do real work in the world.</p>
-          <ul>
-            <li>Mining, woodcutting, farming, fishing, ranching, guarding and beekeeping</li>
-            <li>Custom walking and target detection</li>
-            <li>Tree detection designed to leave player builds alone</li>
-            <li>Anti-duplication checks</li>
-          </ul>
-        </article>
-
-        <article class="card" data-video="">
-          <h3>CoobyRanch</h3>
-          <p>Livestock, horses and wolves with progression.</p>
-          <ul>
-            <li>Heart-based care system that affects product quality</li>
-            <li>Level 1&ndash;10 horses and wolf companions</li>
-            <li>Recovery system so registered animals are not lost</li>
-            <li>Bedrock-friendly interaction menu</li>
-          </ul>
-        </article>
-
-        <article class="card" data-video="">
-          <h3>CoobyBanker</h3>
-          <p>A server bank built around a healthy economy.</p>
-          <ul>
-            <li>Tiered interest with limits per payout</li>
-            <li>Paid upgrades and transfer tax as money sinks</li>
-            <li>Tunable to control inflation</li>
-          </ul>
-          <a class="btn store" href="https://builtbybit.com/resources/coobybanker.118128/" target="_blank" rel="noopener">View on BuiltByBit &rarr;</a>
-        </article>
-
-        <article class="card" data-video="">
-          <h3>CoobyPets</h3>
-          <p>A large pet collection system.</p>
-          <ul>
-            <li>170 pets across several rarities</li>
-            <li>1&ndash;5 star quality through fusion</li>
-            <li>AuraSkills boosts and limited event pets</li>
-          </ul>
-        </article>
-      </div>
-          <h3 class="sub">More plugins</h3>
-      <div class="grid compact">
-        <article class="card"><h3>CoobyDungeon</h3><p>Endless dungeon with 200 waves, parties, run XP and roguelike skill picks.</p></article>
-        <article class="card"><h3>CoobyRace</h3><p>Race system with levels 1–300, evolutions and MythicLib stats.</p></article>
-        <article class="card"><h3>CoobyModules</h3><p>Tool modules, a multitool with awakening, recycling and capsules.</p></article>
-        <article class="card"><h3>CoobyEnchantTable</h3><p>A custom enchanting table interface on top of AdvancedEnchantments.</p></article>
-        <article class="card"><h3>CoobyRPGDrill</h3><p>Drill mining with fuel, pickaxe power and ore regeneration.</p></article>
-        <article class="card"><h3>CoobyMMOAddons</h3><p>Item leveling, custom stats and element fusion for MMOItems.</p></article>
-        <article class="card"><h3>CoobyRPGShop</h3><p>NPC merchant shops with an in-game GUI editor and multiple currencies.</p></article>
-        <article class="card"><h3>CoobyWardrobe</h3><p>Armor wardrobe for MMOItems with anti-duplication protection.</p></article>
-      </div>
-    </section>
-
-    <section id="resourcepacks" data-page="resourcepacks">
-      <h2>Resource packs</h2>
-      <p class="intro">I turn asset packs into working in-game content and keep them working after updates.</p>
-      <div class="grid">
-        <article class="card">
-          <h3>Nexo</h3>
-          <ul>
-            <li>Item sets with weapons, tools, armor and cosmetics</li>
-            <li>Custom Model Data planning to avoid ID conflicts</li>
-            <li>External packs, custom sounds and language fixes</li>
-          </ul>
-        </article>
-        <article class="card">
-          <h3>ItemsAdder</h3>
-          <ul>
-            <li>Item and furniture configuration</li>
-            <li>Packaging content for ItemsAdder users</li>
-            <li>Importing ItemsAdder content into Nexo servers</li>
-          </ul>
-        </article>
-        <article class="card">
-          <h3>Oraxen</h3>
-          <ul>
-            <li>Item configuration and pack setup</li>
-            <li>Oraxen to Nexo conversion</li>
-            <li>Keeping existing Custom Model Data so players' items do not break</li>
-          </ul>
-        </article>
-      </div>
-      <p class="note">My work is configuration and integration. Models and textures remain the work of their original artists.</p>
-    </section>
-
-    <section id="process" data-page="services">
-      <h2>How I work</h2>
-      <ol class="steps">
-        <li><b>Discuss</b><span>You describe the feature and your server setup.</span></li>
-        <li><b>Plan</b><span>We agree on scope, price and timeline.</span></li>
-        <li><b>Build</b><span>I develop it and show you progress.</span></li>
-        <li><b>Test and support</b><span>We test together and I fix what comes up.</span></li>
-      </ol>
-    </section>
-
-    <section id="contact" data-page="contact">
-      <h2>Contact</h2>
-      <p>Looking for a developer for your server? Send me a message.</p>
-      <ul class="contact">
-        <li><span>Email</span><a href="mailto:coobylah@gmail.com">coobylah@gmail.com</a></li>
-        <li><span>Discord</span><b>CooBy</b><button class="copy" type="button" data-copy="CooBy">Copy</button></li>
-        <li><span>Time zone</span><b>GMT+7</b></li>
-      </ul>
-      <p class="cv"><a class="btn" href="CV_CooBy_Developer.pdf" download>Download CV</a></p>
-      <h3 class="sub">Quick message templates</h3>
-      <p class="intro">Pick one, then send it by email or copy it to Discord.</p>
-      <div class="grid">
-        <article class="card tpl" data-tpl="plugin"><h3>Custom plugin</h3><p>Ask for a new gameplay feature.</p><div class="tpl-actions"><a class="btn mail" href="mailto:coobylah@gmail.com">Email</a><button class="btn copymsg" type="button">Copy message</button></div></article>
-        <article class="card tpl" data-tpl="pack"><h3>Resource pack setup</h3><p>Ask for item or pack integration.</p><div class="tpl-actions"><a class="btn mail" href="mailto:coobylah@gmail.com">Email</a><button class="btn copymsg" type="button">Copy message</button></div></article>
-        <article class="card tpl" data-tpl="job"><h3>Join our team</h3><p>Invite me to your developer team.</p><div class="tpl-actions"><a class="btn mail" href="mailto:coobylah@gmail.com">Email</a><button class="btn copymsg" type="button">Copy message</button></div></article>
-      </div>
-    </section>
-    <section data-page="tools">
-      <h1>Config generator</h1>
-      <p class="intro">Fill in the form, then copy the result. Always test on a test server first.</p>
-      <div class="tabs"></div>
-      <div class="presets"><span>Presets:</span></div>
-      <div class="rgbtool" hidden></div>
-      <div class="reference" hidden>
-        <div class="refbar"><select id="refkind"></select><input id="refsearch" type="text" placeholder="Search: damage, potion, radius..." autocomplete="off"><span id="refcount"></span></div>
-        <div class="reflist" id="reflist"></div>
-      </div>
-      <div class="tool">
-        <div class="forms"></div>
-        <div class="result">
-          <div class="preview" id="preview"></div>
-          <div class="file">
-            <header><span id="filename"></span><span class="file-actions"><button class="btn" id="download" type="button">Download</button><button class="btn primary" id="copyyaml" type="button">Copy</button></span></header>
-            <pre id="yaml"></pre>
-          </div>
+  <main id="main">
+    <section id="home" class="hero band">
+      <div class="hero-text">
+        <p class="badge" data-id="Komisi dibuka">Commissions open</p>
+        <h1 data-id="Website, aplikasi web, dan plugin Minecraft sesuai pesanan">Websites, web apps and Minecraft plugins, built to order</h1>
+        <p class="lead" data-id="Saya CooBy, developer freelance dari Indonesia. Saya mengerjakan tampilan, sistem di belakangnya, dan database, untuk bisnis maupun server game.">I'm CooBy, a freelance developer in Indonesia. I build the interface, the logic behind it and the database, for businesses and for game servers.</p>
+        <div class="actions">
+          <a class="btn" href="#contact" data-id="Mulai proyek">Start a project</a>
+          <a class="btn ghost" href="#work" data-id="Lihat karya">See my work</a>
         </div>
       </div>
-      <p class="credit">Item and mob textures are loaded from a public asset archive and belong to Mojang Studios. Not affiliated with Mojang or Microsoft.</p>
-      <p class="hire-note"><span>Need something more custom?</span> <a href="#contact">Get in touch</a></p>
+      <div class="hero-art">
+        <canvas id="blocks" role="img" aria-label="Blocks that rearrange between a website and a Minecraft island"></canvas>
+        <div class="switch" role="group" aria-label="Scene">
+          <button type="button" data-scene="0" aria-pressed="true" data-id="Website">Websites</button>
+          <button type="button" data-scene="1" aria-pressed="false">Minecraft</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="split" aria-label="Services">
+      <div class="side web">
+        <h2 data-id="Web dan full stack">Web and full stack</h2>
+        <p class="lead" data-id="Dari satu halaman promosi sampai aplikasi dengan login, panel admin, dan database.">From a single landing page to an app with logins, an admin panel and a database.</p>
+        <dl>
+          <div><dt data-id="Landing page dan profil usaha">Landing pages and business sites</dt><dd data-id="Cepat, nyaman di HP, dan mudah ditemukan di pencarian.">Fast, comfortable on a phone and easy to find in search.</dd></div>
+          <div><dt data-id="Aplikasi web dan dashboard">Web apps and dashboards</dt><dd data-id="Akun, formulir, laporan, dan panel admin untuk data milikmu.">Accounts, forms, reports and an admin panel around your own data.</dd></div>
+          <div><dt data-id="Situs WordPress">WordPress sites</dt><dd data-id="Situs yang bisa kamu perbarui sendiri setelah serah terima.">A site you can update yourself after handover.</dd></div>
+          <div><dt data-id="Website server Minecraft">Minecraft server websites</dt><dd data-id="Wiki, halaman aturan, daftar rank, dan alat interaktif untuk pemain.">Wikis, rules, rank pages and interactive tools for players.</dd></div>
+          <div><dt data-id="Perbaikan dan desain ulang">Fixes and redesigns</dt><dd data-id="Bug, halaman lambat, dan tampilan HP yang berantakan di situs yang sudah ada.">Bugs, slow pages and broken mobile layouts on an existing site.</dd></div>
+        </dl>
+        <p class="stack">HTML, CSS, JavaScript, PHP, Python, SQL, WordPress</p>
+        <a class="btn" href="#contact" data-pick="website" data-id="Pesan website">Request a website</a>
+      </div>
+      <div class="side mine">
+        <h2 data-id="Server Minecraft">Minecraft servers</h2>
+        <p class="lead" data-id="Sistem gameplay custom untuk server Paper, dari ide sampai tes di dalam game.">Custom gameplay systems for Paper servers, from the idea to testing in game.</p>
+        <dl>
+          <div><dt data-id="Plugin custom">Custom plugins</dt><dd data-id="Menu GUI, progres, ekonomi, dan fitur gameplay dengan Java.">GUI menus, progression, economy and gameplay features in Java.</dd></div>
+          <div><dt data-id="Item, mob, dan skill">Items, mobs and skills</dt><dd data-id="Set MMOItems dengan skill MythicMobs dan MythicLib.">MMOItems sets with MythicMobs and MythicLib skills.</dd></div>
+          <div><dt data-id="Pemasangan resource pack">Resource pack setup</dt><dd data-id="Nexo, ItemsAdder, dan Oraxen, termasuk konversi Oraxen ke Nexo tanpa merusak item pemain. Model dan texture tetap milik pembuatnya.">Nexo, ItemsAdder and Oraxen, including Oraxen to Nexo conversion that keeps players' items intact. Models and textures stay the work of their artists.</dd></div>
+          <div><dt data-id="Konfigurasi server">Server configuration</dt><dd data-id="Menu, shop, kit, reward, dan permission yang juga bisa dipakai pemain Bedrock.">Menus, shops, kits, rewards and permissions that Bedrock players can use too.</dd></div>
+          <div><dt data-id="Perbaikan bug">Bug fixing</dt><dd data-id="Membaca log, konflik plugin, texture rusak, dan celah duplikasi item.">Log reading, plugin conflicts, broken textures and item duplication.</dd></div>
+        </dl>
+        <p class="stack">Java, Paper API, SQLite, MythicMobs, MMOItems, Nexo</p>
+        <a class="btn" href="#contact" data-pick="plugin" data-id="Pesan plugin">Request a plugin</a>
+      </div>
+    </section>
+
+    <section id="work" class="work band">
+      <h2 data-id="Karya">Work</h2>
+      <article class="feature">
+        <a class="shot" href="tool.html" aria-label="Config generator"><img src="shot-generator.png" width="1280" height="860" alt="The config generator: an item form next to a live in-game preview"></a>
+        <div>
+          <p class="kind" data-id="Aplikasi web, bisa dicoba">Web app, live</p>
+          <h3 data-id="Generator config Minecraft">Minecraft config generator</h3>
+          <p data-id="Alat gratis untuk admin server. Isi formulir, lihat pratinjau seperti di dalam game, lalu unduh file config yang siap dipakai.">A free tool for server admins. Fill in a form, see the result as it would look in game, then download a config file that is ready to use.</p>
+          <ul>
+            <li data-id="Empat generator: item MMOItems, skill dan mob MythicMobs, item Nexo">Four generators: MMOItems items, MythicMobs skills and mobs, Nexo items</li>
+            <li data-id="Referensi yang bisa dicari: 324 mechanic, 215 condition, 240 stat">Searchable reference with 324 mechanics, 215 conditions and 240 stats</li>
+            <li data-id="Pembuat teks gradient dengan font Minecraft">Gradient text maker drawn in the Minecraft font</li>
+            <li data-id="Pratinjau mob 3D dan pemutar musik yang nadanya dibuat langsung di browser">3D mob preview and a music player that synthesises its tracks in the browser</li>
+          </ul>
+          <p class="stack" data-id="JavaScript tanpa framework, Canvas, Web Audio">Plain JavaScript, Canvas, Web Audio</p>
+          <a class="btn" href="tool.html" data-id="Buka generator">Open the generator</a>
+        </div>
+      </article>
+
+      <h3 class="group" data-id="Dari dalam game">In game</h3>
+      <div class="captures">
+        <figure><img src="media/gear.jpg" width="1400" height="726" loading="lazy" alt="A player in the air with a burning greatsword, purple wings and green particles"><figcaption data-id="Senjata, sayap, dan efek partikel custom yang terpasang di server. Model dan texture karya pembuat aslinya.">Custom weapon, wings and particle effects running on a server. Models and textures by their original artists.</figcaption></figure>
+        <figure><img src="media/spawner.jpg" width="1200" height="622" loading="lazy" alt="A spawner block with a floating label: Vanished Mage Spawner, Dwarven Mines, level 2, storage 5 of 64"><figcaption data-id="CoobySpawner: spawner mob dungeon dengan level dan penyimpanan hasil.">CoobySpawner: a dungeon mob spawner with levels and its own storage.</figcaption></figure>
+      </div>
+
+      <h3 class="group" data-id="Plugin Minecraft">Minecraft plugins</h3>
+      <!-- Punya rekaman? Isi data-media dengan ID YouTube (11 huruf) atau file, contoh data-media="media/harvest.mp4". Ilustrasinya otomatis diganti. -->
+      <div class="plugins">
+        <article class="a1" data-media=""><canvas data-model="harvest" aria-hidden="true"></canvas><h4>CoobyHarvest</h4><p data-id="Pertanian dengan musim, kualitas panen bintang 1-5, dan 38 pohon buah yang tumbuh bertahap.">Farming with seasons, 1-5 star crop quality and 38 fruit trees that grow in stages.</p></article>
+        <article class="a2" data-media=""><canvas data-model="workers" aria-hidden="true"></canvas><h4>CoobyWorkers</h4><p data-id="NPC sewaan yang menambang, menebang, bertani, memancing, dan berjaga, tanpa merusak bangunan pemain.">Hireable NPCs that mine, chop, farm, fish and guard, and leave player builds alone.</p></article>
+        <article class="a3" data-media=""><canvas data-model="ranch" aria-hidden="true"></canvas><h4>CoobyRanch</h4><p data-id="Ternak, kuda, dan serigala dengan sistem perawatan yang menentukan kualitas hasil.">Livestock, horses and wolves, with a care system that decides product quality.</p></article>
+        <article class="a4" data-media=""><canvas data-model="banker" aria-hidden="true"></canvas><h4>CoobyBanker</h4><p data-id="Bank server dengan bunga bertingkat dan pajak yang menahan inflasi.">A server bank with tiered interest and taxes that hold inflation back.</p><a href="https://builtbybit.com/resources/coobybanker.118128/" target="_blank" rel="noopener" data-id="Lihat di BuiltByBit">View on BuiltByBit</a></article>
+        <article class="a5" data-media=""><canvas data-model="pets" aria-hidden="true"></canvas><h4>CoobyPets</h4><p data-id="170 pet untuk dikoleksi, dengan rarity, fusion bintang 1-5, dan pet event.">170 pets to collect, with rarities, 1-5 star fusion and event pets.</p></article>
+      </div>
+
+      <p class="note" data-id="Gambar blok di atas adalah ilustrasi, bukan tangkapan dari dalam game.">The block pictures above are illustrations, not in-game captures.</p>
+
+      <h3 class="group" data-id="Plugin lainnya">More plugins</h3>
+      <dl class="more">
+        <div><dt>CoobyDungeon</dt><dd data-id="Dungeon tanpa akhir: 200 wave, party, dan pilihan skill ala roguelike.">Endless dungeon with 200 waves, parties and roguelike skill picks.</dd></div>
+        <div><dt>CoobyRace</dt><dd data-id="Sistem ras level 1-300 dengan evolusi.">Races with levels 1-300 and evolutions.</dd></div>
+        <div><dt>CoobyModules</dt><dd data-id="Modul alat, multitool, daur ulang, dan kapsul.">Tool modules, a multitool, recycling and capsules.</dd></div>
+        <div><dt>CoobyEnchantTable</dt><dd data-id="Tampilan meja enchant custom untuk AdvancedEnchantments.">Custom enchanting table for AdvancedEnchantments.</dd></div>
+        <div><dt>CoobyRPGDrill</dt><dd data-id="Tambang drill dengan bahan bakar dan regenerasi ore.">Drill mining with fuel and ore regeneration.</dd></div>
+        <div><dt>CoobyMMOAddons</dt><dd data-id="Level item, stat custom, dan fusion elemen.">Item levels, custom stats and element fusion.</dd></div>
+        <div><dt>CoobyRPGShop</dt><dd data-id="Toko NPC dengan editor di dalam game dan banyak mata uang.">NPC shops with an in-game editor and several currencies.</dd></div>
+        <div><dt>CoobyWardrobe</dt><dd data-id="Lemari armor dengan perlindungan anti-duplikasi.">Armor wardrobe with anti-duplication protection.</dd></div>
+      </dl>
+    </section>
+
+    <section class="process band">
+      <h2 data-id="Dari obrolan sampai serah terima">From first message to handover</h2>
+      <ol>
+        <li><h3 data-id="Diskusi">Discuss</h3><p data-id="Ceritakan kebutuhanmu, contoh yang kamu suka, dan kapan harus selesai.">Tell me what you need, what you like and when it has to be done.</p></li>
+        <li><h3 data-id="Sepakat">Agree</h3><p data-id="Cakupan, harga, dan jadwal disepakati sebelum pengerjaan dimulai.">Scope, price and timeline are settled before any work starts.</p></li>
+        <li><h3 data-id="Kerjakan">Build</h3><p data-id="Kamu melihat progres selama pengerjaan, bukan hanya di akhir.">You see progress along the way, not only at the end.</p></li>
+        <li><h3 data-id="Tes dan serah terima">Test and hand over</h3><p data-id="Kita tes bersama, lalu saya perbaiki yang masih kurang.">We test it together and I fix what comes up.</p></li>
+      </ol>
+    </section>
+
+    <section id="about" class="about band">
+      <div>
+        <h2 data-id="Tentang saya">About me</h2>
+        <p class="lead" data-id="Saya senang mengubah ide yang masih kasar menjadi sesuatu yang dipakai orang setiap hari. Saya mulai dari desain dan web, lalu masuk ke server Minecraft dan menulis plugin sendiri.">I like turning a rough idea into something people use every day. I came from design and web work, moved into Minecraft servers, and started writing my own plugins.</p>
+        <p data-id="Saya tinggal di Belitung, Indonesia (GMT+7), dan bekerja jarak jauh dalam bahasa Indonesia dan Inggris. Untuk desain saya memakai Photoshop, Illustrator, dan InDesign.">I live in Belitung, Indonesia (GMT+7), and work remotely in Indonesian and English. For design I use Photoshop, Illustrator and InDesign.</p>
+        <a class="btn ghost" href="CV_CooBy_Developer.pdf" download data-id="Unduh CV">Download CV</a>
+      </div>
+      <ol class="path">
+        <li><time data-id="2026 - sekarang">2026 - present</time><div><h3>Blockwave</h3><p data-id="Developer. Menyiapkan server untuk rilis.">Developer. Preparing the server for launch.</p></div></li>
+        <li><time data-id="2024 - sekarang">2024 - present</time><div><h3>KandangAlwi</h3><p data-id="Developer. Rata-rata 100-300 pemain, puncaknya 800 pada 2024.">Developer. 100-300 players on average, 800 at its 2024 peak.</p></div></li>
+        <li><time>2024 - 2025</time><div><h3>Kampung Eles</h3><p data-id="Developer. Sekitar 500 pemain, server sudah tutup.">Developer. Around 500 players, now closed.</p></div></li>
+        <li><time>2022 - 2023</time><div><h3 data-id="Desainer dan web freelance">Freelance designer and web</h3><p data-id="Desain dan web untuk klien pribadi, termasuk website manga.">Design and web work for private clients, including a manga website.</p></div></li>
+      </ol>
+    </section>
+
+    <section id="contact" class="contact band">
+      <div>
+        <h2 data-id="Mulai proyek">Start a project</h2>
+        <p class="lead" data-id="Isi yang kamu tahu saja. Pesannya tersusun otomatis, tinggal dikirim lewat email atau Discord.">Fill in what you know. It turns into a message you can send by email or Discord.</p>
+        <dl class="direct">
+          <div><dt>Email</dt><dd><a href="mailto:coobylah@gmail.com">coobylah@gmail.com</a></dd></div>
+          <div><dt>Discord</dt><dd>CooBy <button class="copy" type="button" id="copy-discord" data-id="Salin">Copy</button></dd></div>
+          <div><dt data-id="Zona waktu">Time zone</dt><dd>GMT+7</dd></div>
+        </dl>
+      </div>
+      <form id="brief">
+        <fieldset>
+          <legend data-id="Apa yang kamu butuhkan?">What do you need?</legend>
+          <label><input type="radio" name="kind" value="website" checked><span data-id="Website">Website</span></label>
+          <label><input type="radio" name="kind" value="webapp"><span data-id="Aplikasi web">Web app</span></label>
+          <label><input type="radio" name="kind" value="plugin"><span data-id="Plugin Minecraft">Minecraft plugin</span></label>
+          <label><input type="radio" name="kind" value="pack"><span data-id="Resource pack">Resource pack</span></label>
+          <label><input type="radio" name="kind" value="team"><span data-id="Gabung tim">Join a team</span></label>
+        </fieldset>
+        <label class="wide"><span data-id="Ceritakan kebutuhanmu">Tell me about it</span><textarea id="b-about" rows="5"></textarea></label>
+        <label><span data-id="Budget">Budget</span><input id="b-budget" autocomplete="off"></label>
+        <label><span data-id="Target selesai">Deadline</span><input id="b-when" autocomplete="off"></label>
+        <div class="actions wide">
+          <button class="btn" type="submit" data-id="Tulis email">Write the email</button>
+          <button class="btn ghost" type="button" id="copy-brief" data-id="Salin untuk Discord">Copy for Discord</button>
+        </div>
+        <p class="status wide" role="status"></p>
+      </form>
     </section>
   </main>
 
-  <footer>&copy; 2026 CooByLah</footer>
-  <script src="script.js?v=37"></script>
-  <script src="data.js?v=37"></script>
-  <script src="color.js?v=37"></script>
-  <script src="preview.js?v=37"></script>
-  <script src="mcview.js?v=37"></script>
-  <script src="tooltip.js?v=37"></script>
-  <script src="statlore.js?v=37"></script>
-  <script src="rgb.js?v=37"></script>
-  <script src="tool.js?v=37"></script>
-  <script src="i18n.js?v=37"></script>
-  <script src="music.js?v=37"></script>
+  <footer class="band">
+    <a class="brand" href="#home" aria-label="coob.dev">coob<b>.dev</b><i aria-hidden="true"></i></a>
+    <p data-id="Bukan produk resmi Minecraft. Tidak berafiliasi dengan Mojang atau Microsoft.">Not an official Minecraft product. Not affiliated with Mojang or Microsoft.</p>
+    <p>&copy; 2026 CooByLah</p>
+  </footer>
+
+  <script src="voxel.js?v=40"></script>
+  <script src="scenes.js?v=40"></script>
+  <script src="home.js?v=40"></script>
 </body>
 </html>

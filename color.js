@@ -76,12 +76,12 @@ function parseColor(text) {
 }
 const needsConvert = text => /<|&#|&x|rgb\(|\{#/i.test(text);
 
-// MMOItems: hex ditulis sebagai &x&R&R&G&G&B&B
+// MMOItems: hex ditulis sebagai &x&r&r&g&g&b&b (0-9, a-f)
 function toLegacy(text) {
   if (!needsConvert(text)) return String(text);
   let out = '', prev = '';
   for (const s of parseColor(text)) {
-    const color = s.code !== null ? '&' + s.code : s.hex ? '&x' + [...s.hex.slice(1).toUpperCase()].map(c => '&' + c).join('') : '';
+    const color = s.code !== null ? '&' + s.code : s.hex ? '&x' + [...s.hex.slice(1).toLowerCase()].map(c => '&' + c).join('') : '';
     const format = Object.entries(STYLES).filter(([, name]) => s[name]).map(([c]) => '&' + c).join('');
     if (color + format !== prev) out += (color || (prev ? '&r' : '')) + format;
     prev = color + format;

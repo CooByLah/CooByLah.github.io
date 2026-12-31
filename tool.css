@@ -1,0 +1,9 @@
+/* Halaman alat: warna dan huruf disamakan dengan halaman depan */
+:root { --accent: #6fd3ea; }
+body { font-family: Figtree, system-ui, "Segoe UI", sans-serif; }
+h1, h2, h3, h4 { font-family: Gabarito, "Trebuchet MS", sans-serif; }
+.nav-inner, main { max-width: 1180px; }
+section { border-bottom: 0; }
+.brand b { color: #6fd3ea; }
+.btn.primary, .file header .btn.primary { color: #0f1c2e; }
+.menu-pop .opt:hover, .menu-pop .opt.on { background: rgba(111,211,234,.16); }

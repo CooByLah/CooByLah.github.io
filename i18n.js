@@ -1,5 +1,6 @@
 // Bahasa EN <-> ID. Teks asli = Inggris; terjemahan dicocokkan per potongan teks.
 const ID = {
+  'Work':'Karya','Free tools':'Alat gratis','Start a project':'Mulai proyek',
   'Home':'Beranda','About':'Tentang','Services':'Layanan','Experience':'Pengalaman','Projects':'Proyek','Resource Packs':'Resource Pack','Tools':'Alat','Contact':'Kontak',
   'Available for freelance work · GMT+7':'Terbuka untuk kerja freelance · GMT+7',
   'Minecraft Plugin Developer':'Developer Plugin Minecraft',

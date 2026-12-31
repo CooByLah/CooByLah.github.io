@@ -419,7 +419,7 @@ function colorBar(key, form) {
     one, button('Color', () => wrap(nexo ? '<' + one.value + '>' : '&#' + one.value.slice(1))),
     from, to, button('Gradient', () => wrap('<gradient:' + from.value + ':' + to.value + '>', '</gradient>')),
     button('B', () => wrap(nexo ? '<bold>' : '&l')), button('I', () => wrap(nexo ? '<italic>' : '&o')),
-    el('small', { textContent: '&#RRGGBB  <#RRGGBB>  rgb(r,g,b)' }));
+    el('small', { textContent: '&#ff3c3c  <#ff3c3c>  rgb(255,60,60)' }));
   form.querySelector('.fields').prepend(bar);
 }
 

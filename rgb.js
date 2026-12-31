@@ -1,10 +1,11 @@
 // Tab RGB gradient: teks berwarna gradasi untuk nama item, rank, MOTD, dan chat.
 const RGB_FORMATS = {
-  '&#RRGGBB': { color: h => '&#' + h, style: { bold: '&l', italic: '&o', underlined: '&n', strikethrough: '&m' } },
-  '<#RRGGBB>': { color: h => '<#' + h + '>', style: { bold: '&l', italic: '&o', underlined: '&n', strikethrough: '&m' } },
-  '{#RRGGBB}': { color: h => '{#' + h + '}', style: { bold: '&l', italic: '&o', underlined: '&n', strikethrough: '&m' } },
-  '&x&R&R&G&G&B&B': { color: h => '&x' + [...h].map(c => '&' + c).join(''), style: { bold: '&l', italic: '&o', underlined: '&n', strikethrough: '&m' } },
-  '§x§R§R§G§G§B§B': { color: h => '§x' + [...h].map(c => '§' + c).join(''), style: { bold: '§l', italic: '§o', underlined: '§n', strikethrough: '§m' } },
+  '&#ff3c3c': { color: h => '&#' + h, style: { bold: '&l', italic: '&o', underlined: '&n', strikethrough: '&m' } },
+  '<#ff3c3c>': { color: h => '<#' + h + '>', style: { bold: '&l', italic: '&o', underlined: '&n', strikethrough: '&m' } },
+  '{#ff3c3c}': { color: h => '{#' + h + '}', style: { bold: '&l', italic: '&o', underlined: '&n', strikethrough: '&m' } },
+  '&x&f&f&3&c&3&c': { color: h => '&x' + [...h].map(c => '&' + c).join(''), style: { bold: '&l', italic: '&o', underlined: '&n', strikethrough: '&m' } },
+  '§x§f§f§3§c§3§c': { color: h => '§x' + [...h].map(c => '§' + c).join(''), style: { bold: '§l', italic: '§o', underlined: '§n', strikethrough: '§m' } },
+  '&0-&9, &a-&f (16 colors)': { legacy: true, color: c => '&' + c, style: { bold: '&l', italic: '&o', underlined: '&n', strikethrough: '&m' } },
   'MiniMessage <gradient>': { mini: true }
 };
 const RGB_PRESETS = {
@@ -12,12 +13,18 @@ const RGB_PRESETS = {
   Frost: ['#ffffff', '#7ec8ff', '#3b7bff'], Toxic: ['#aaff00', '#00c46a'], Royal: ['#ffd700', '#ff8c00', '#ffd700'], Rainbow: ['#ff0000', '#ffaa00', '#ffff00', '#00ff5a', '#00c8ff', '#7a5cff', '#ff4fd8']
 };
 
+// kode &0-&9 / &a-&f yang warnanya paling dekat
+function nearestCode(hex) {
+  const a = hexRgb('#' + hex);
+  const far = c => hexRgb(MC[c][1]).reduce((sum, v, i) => sum + (v - a[i]) ** 2, 0);
+  return Object.keys(MC).reduce((best, c) => far(c) < far(best) ? c : best);
+}
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function gradientAt(stops, t) {
-  if (stops.length === 1) return stops[0].slice(1).toUpperCase();
+  if (stops.length === 1) return stops[0].slice(1).toLowerCase();
   const pos = t * (stops.length - 1), i = Math.min(Math.floor(pos), stops.length - 2), f = pos - i;
   const a = hexRgb(stops[i]), b = hexRgb(stops[i + 1]);
-  return a.map((c, n) => Math.round(c + (b[n] - c) * f).toString(16).padStart(2, '0')).join('').toUpperCase();
+  return a.map((c, n) => Math.round(c + (b[n] - c) * f).toString(16).padStart(2, '0')).join('');
 }
 
 function buildRgb(panel) {
@@ -49,12 +56,21 @@ function buildRgb(panel) {
       return { ch, hex, first: n++ % size === 0 };
     });
     const f = RGB_FORMATS[format.value];
+    if (f.legacy) {
+      let last = '';
+      for (const p of parts) {
+        if (!p.hex) continue;
+        const code = nearestCode(p.hex);
+        p.hex = MC[code][1].slice(1);
+        if (p.first) { p.code = code; p.first = code !== last; last = code; }
+      }
+    }
     if (f.mini) {
       const open = chosen.map(k => '<' + k + '>').join('');
       output.textContent = open + '<gradient:' + stops.join(':') + '>' + text.value + '</gradient>';
     } else {
       const style = chosen.map(k => f.style[k]).join('');
-      output.textContent = parts.map(p => p.hex && p.first ? f.color(p.hex) + style + p.ch : p.ch).join('');
+      output.textContent = parts.map(p => p.hex && p.first ? f.color(p.code || p.hex) + style + p.ch : p.ch).join('');
     }
     count.textContent = output.textContent.length + ' characters' + (output.textContent.length > 256 ? ' (too long for chat)' : '');
     drawPreview(parts, chosen);

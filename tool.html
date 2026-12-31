@@ -2,8 +2,71 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Config Generator - CooByLah</title>
-  <script>location.replace('index.html#tools' + (location.hash ? '/' + location.hash.slice(1) : ''));</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft config generator - CooByLah</title>
+  <meta name="description" content="Free generator for MMOItems, MythicMobs and Nexo configs, with gradient text and an in-game style preview.">
+  <link rel="icon" href="avatar.svg" type="image/svg+xml">
+  <script>
+    // alamat pendek lama: tool.html#rgb = tool.html#tools/rgb
+    if (/^#[a-z]+$/i.test(location.hash) && location.hash !== '#tools') history.replaceState(null, '', '#tools/' + location.hash.slice(1));
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@600;800&family=JetBrains+Mono:wght@700&family=Pixelify+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=40">
+  <link rel="stylesheet" href="tool.css?v=40">
 </head>
-<body><a href="index.html#tools">Open the config generator</a></body>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="coob.dev">coob<b>.dev</b><i aria-hidden="true"></i></a>
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+      <nav class="menu">
+        <a href="index.html#services">Services</a>
+        <a href="index.html#work">Work</a>
+        <a href="index.html#about">About</a>
+        <a class="active" href="tool.html" aria-current="page">Free tools</a>
+        <a href="index.html#contact">Start a project</a>
+      </nav>
+      <button class="lang" type="button">ID</button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h1>Config generator</h1>
+      <p class="intro">Fill in the form, then copy the result. Always test on a test server first.</p>
+      <div class="tabs"></div>
+      <div class="presets"><span>Presets:</span></div>
+      <div class="rgbtool" hidden></div>
+      <div class="reference" hidden>
+        <div class="refbar"><select id="refkind"></select><input id="refsearch" type="text" placeholder="Search: damage, potion, radius..." autocomplete="off"><span id="refcount"></span></div>
+        <div class="reflist" id="reflist"></div>
+      </div>
+      <div class="tool">
+        <div class="forms"></div>
+        <div class="result">
+          <div class="preview" id="preview"></div>
+          <div class="file">
+            <header><span id="filename"></span><span class="file-actions"><button class="btn" id="download" type="button">Download</button><button class="btn primary" id="copyyaml" type="button">Copy</button></span></header>
+            <pre id="yaml"></pre>
+          </div>
+        </div>
+      </div>
+      <p class="credit">Item and mob textures are loaded from a public asset archive and belong to Mojang Studios. Not affiliated with Mojang or Microsoft.</p>
+      <p class="hire-note"><span>Need something more custom?</span> <a href="index.html#contact">Get in touch</a></p>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 CooByLah</footer>
+  <script src="script.js?v=40"></script>
+  <script src="data.js?v=40"></script>
+  <script src="color.js?v=40"></script>
+  <script src="preview.js?v=40"></script>
+  <script src="mcview.js?v=40"></script>
+  <script src="tooltip.js?v=40"></script>
+  <script src="statlore.js?v=40"></script>
+  <script src="rgb.js?v=40"></script>
+  <script src="tool.js?v=40"></script>
+  <script src="i18n.js?v=40"></script>
+  <script src="music.js?v=40"></script>
+</body>
 </html>
