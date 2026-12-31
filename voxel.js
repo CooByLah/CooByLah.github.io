@@ -44,18 +44,33 @@ const Voxel = (() => {
     return canvas.getContext('2d');
   }
 
-  /** Satu gambar diam. */
+  /** Gambar yang tersusun dari blok jatuh saat pertama terlihat, lalu berombak saat disentuh. */
   function picture(canvas, list) {
     const items = list.map(v => ({ v, c: rgb(v[3]) })).sort((a, b) => (a.v[0] + a.v[1] + a.v[2]) - (b.v[0] + b.v[1] + b.v[2]));
     const b = bounds(list);
-    const draw = () => {
-      const g = fit(canvas), W = canvas.width, H = canvas.height;
-      if (!W) return;
-      const s = Math.min(W * .88 / (b.x1 - b.x0), H * .86 / (b.y1 - b.y0));
+    let begin = still ? -1e9 : null, wave = -1e9, queued = false;
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    function draw(now) {
+      queued = false;
+      const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+      if (!W || begin === null) return;
+      if (begin === 0) begin = now;
+      g.clearRect(0, 0, W, H);
+      const s = Math.min(W * .84 / (b.x1 - b.x0), H * .8 / (b.y1 - b.y0));
       const ox = W / 2 - (b.x0 + b.x1) / 2 * s, oy = H / 2 - (b.y0 + b.y1) / 2 * s;
-      for (const { v, c } of items) cube(g, ox + (v[0] - v[1]) * s, oy + ((v[0] + v[1]) / 2 - v[2] * 1.12) * s, s, c, 1);
-    };
-    new ResizeObserver(draw).observe(canvas);
+      for (const { v, c } of items) {
+        const wait = (v[2] + 1) * 70 + (v[0] + v[1]) * 18, t = Math.max(0, Math.min(1, (now - begin - wait) / 420));
+        if (t <= 0) continue;
+        const ring = (now - wave - (v[0] + v[1]) * 28) / 420;
+        const up = (1 - t) ** 3 * 9 + (ring > 0 && ring < 1 ? Math.sin(ring * Math.PI) * .7 : 0);
+        cube(g, ox + (v[0] - v[1]) * s, oy + ((v[0] + v[1]) / 2 - (v[2] + up) * 1.12) * s, s, c, 1);
+      }
+      if (now - begin < 2200 || now - wave < 1400) ask();
+    }
+    new ResizeObserver(() => { fit(canvas); ask(); }).observe(canvas);
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting && begin === null) { begin = 0; seen.disconnect(); ask(); } }, { threshold: .25 });
+    seen.observe(canvas);
+    canvas.parentElement.addEventListener('pointerenter', () => { if (!still && begin > 0 && performance.now() - wave > 1300) { wave = performance.now(); ask(); } });
   }
 
   /** Blok yang sama berpindah dari satu bentuk ke bentuk lain. */

@@ -1,43 +1,3 @@
-// Menu: tampilkan satu halaman sesuai #hash di alamat
-const sections = document.querySelectorAll('[data-page]');
-const links = document.querySelectorAll('.menu a');
-const menu = document.querySelector('.menu');
-const burger = document.querySelector('.burger');
-const pages = [...new Set([...sections].map(s => s.dataset.page))];
-
-function show() {
-  if (!sections.length) return;
-  let page = location.hash.slice(1).split('/')[0]; // #tools/rgb = halaman tools, tab rgb
-  if (!pages.includes(page)) page = 'home';
-  sections.forEach(s => { s.hidden = s.dataset.page !== page; });
-  links.forEach(a => a.classList.toggle('active', a.hash === '#' + page));
-  menu.classList.remove('open');
-  burger.setAttribute('aria-expanded', 'false');
-  window.scrollTo(0, 0);
-}
-
-burger.addEventListener('click', () => {
-  const open = menu.classList.toggle('open');
-  burger.setAttribute('aria-expanded', String(open));
-});
-
-window.addEventListener('hashchange', show);
-show();
-
-// Video proyek: isi data-video="ID_YOUTUBE" di kartu pada index.html
-document.querySelectorAll('[data-video]').forEach(card => {
-  const id = card.dataset.video.trim();
-  if (!/^[\w-]{11}$/.test(id)) return;
-  const frame = document.createElement('iframe');
-  frame.className = 'video';
-  frame.src = 'https://www.youtube-nocookie.com/embed/' + id;
-  frame.title = card.querySelector('h3').textContent + ' demo';
-  frame.loading = 'lazy';
-  frame.allow = 'fullscreen; picture-in-picture';
-  frame.allowFullscreen = true;
-  card.prepend(frame);
-});
-
 // Latar: pemandangan bergaya blok yang berganti suasana (semua digambar sendiri di canvas)
 (() => {
   const canvas = document.createElement('canvas');
@@ -62,6 +22,11 @@ document.querySelectorAll('[data-video]').forEach(card => {
   const ORDER = Object.keys(SCENES);
   const BY_TRACK = { 'Night Village': 'night', 'Morning Meadow': 'dawn', 'Rainy Cave': 'rain', 'Snow Peak': 'snow', 'Campfire': 'sunset', 'Ocean Drift': 'night',
     'Cherry Blossom': 'cherry', 'Desert Caravan': 'desert', 'Village Festival': 'sunset', 'Nether Glow': 'nether', 'End Void': 'end' };
+  // warna aksen seluruh halaman mengikuti suasana
+  const ACCENT = { night: '#6fd3ea', sunset: '#ffb866', dawn: '#ffd98a', rain: '#9ccdf0', snow: '#b5e0ff', cherry: '#ffb0d3', desert: '#f5c978', nether: '#ff9a5c', end: '#cfa8ff' };
+  const P = 70, DEPTH = [.12, .3, .6, 1]; // tepi cadangan dan kedalaman tiap lapis
+  let aimX = 0, panX = 0, panY = 0;
+  if (!still && matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { aimX = (.5 - e.clientX / innerWidth) * 2; });
   const HOLD = 30000, FADE = 3500; // ganti suasana tiap 30 detik
 
   let w, h, stars, lands = {}, clouds, parts = {}, sheep, ground, shoot = null;
@@ -74,12 +39,13 @@ document.querySelectorAll('[data-video]').forEach(card => {
 
   function land(name) {
     if (lands[name]) return lands[name];
-    const scene = SCENES[name], c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    const g = c.getContext('2d');
+    const scene = SCENES[name], sheets = [];
+    let g;
+    const sheet = () => { const c = document.createElement('canvas'); c.width = w + P * 2; c.height = h; g = c.getContext('2d'); sheets.push(c); };
+    sheet();
     seed = 7;
     if (scene.orb) {
-      const [color, ox, oy] = scene.orb, m = Math.max(36, Math.min(72, w * 0.05)), mx = w * ox, my = h * oy;
+      const [color, ox, oy] = scene.orb, m = Math.max(36, Math.min(84, w * 0.055)), mx = w * ox + P, my = h * oy;
       const glow = g.createRadialGradient(mx + m / 2, my + m / 2, m / 2, mx + m / 2, my + m / 2, m * 3.2);
       glow.addColorStop(0, color + '48'); glow.addColorStop(1, color + '00');
       g.fillStyle = glow; g.fillRect(mx - m * 3, my - m * 3, m * 7, m * 7);
@@ -90,13 +56,28 @@ document.querySelectorAll('[data-video]').forEach(card => {
     }
     [{ top: .76, amp: 4, size: 26, trees: 0 }, { top: .84, amp: 3, size: 22, trees: .07 }, { top: .92, amp: 2, size: 20, trees: .09 }].forEach((layer, n) => {
       const [fill, cap] = scene.hills[n];
+      sheet();
       let level = 0, lastTree = -9;
-      for (let i = 0; i * layer.size < w; i++) {
+      const tops = [], houses = [];
+      for (let i = 0; i * layer.size < w + P * 2; i++) {
         if (rnd() < .45) level = Math.max(-layer.amp, Math.min(layer.amp, level + (rnd() < .5 ? -1 : 1)));
         const x = i * layer.size, y = Math.round((h * layer.top + level * layer.size * .9) / 2) * 2;
+        tops[i] = y;
         if (n === 2) ground[i] = y;
         g.fillStyle = fill; g.fillRect(x, y, layer.size + 1, h - y);
         g.fillStyle = cap; g.fillRect(x, y, layer.size + 1, 6);
+        g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x, y, layer.size + 1, 2);
+        g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x, y + 6, layer.size + 1, 3);
+        // tekstur blok
+        for (let yy = y + 9; yy < h; yy += layer.size) {
+          const r = rnd();
+          if (r < .3) { g.fillStyle = r < .16 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.035)'; g.fillRect(x, yy, layer.size, layer.size); }
+        }
+        // rumah dengan jendela menyala
+        if (n === 1 && !scene.bare && i % 17 === 8) {
+          lastTree = i + 3;
+          houses.push([x, i]);
+        }
         const tree = rnd() < layer.trees && i - lastTree > 3;
         if (tree && !scene.bare) {
           lastTree = i;
@@ -105,10 +86,26 @@ document.querySelectorAll('[data-video]').forEach(card => {
           g.fillStyle = cap;
           g.fillRect(x - s, y - s * 3.4, s * 3, s * 1.5);
           g.fillRect(x - s * .5, y - s * 4.4, s * 2, s * 1.1);
+          g.fillStyle = 'rgba(255,255,255,.13)'; g.fillRect(x - s * .5, y - s * 4.4, s * 2, 3); g.fillRect(x - s, y - s * 3.4, s * 3, 3);
+          g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x + s, y - s * 3.4, s, s * 1.5); g.fillRect(x - s, y - s * 2.2, s * 3, s * .3);
         }
       }
+      for (const [x, i] of houses) {
+      const s = layer.size, top = Math.min(...tops.slice(i, i + 4)) - s * 2.2, tall = Math.max(...tops.slice(i, i + 4)) - top + 4;
+      g.fillStyle = '#3b2c22'; g.fillRect(x, top, s * 4, tall);
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + s * 3, top, s, tall);
+      g.fillStyle = '#5a3527'; for (let k = 0; k < 3; k++) g.fillRect(x - s * .5 + k * s * .75, top - (k + 1) * s * .6, s * 5 - k * s * 1.5, s * .62);
+      g.fillStyle = 'rgba(255,196,92,.16)'; g.fillRect(x + s * .1, top + s * .2, s * 1.9, s * 1.7);
+      g.fillStyle = '#ffd27a'; g.fillRect(x + s * .6, top + s * .65, s * .8, s * .8); g.fillRect(x + s * 2.3, top + s * .65, s * .6, s * .8);
+      }
+      // kabut supaya lapis belakang terasa jauh
+      if (n < 2) {
+        const mist = g.createLinearGradient(0, h * layer.top, 0, h);
+        mist.addColorStop(0, scene.sky[2] + '00'); mist.addColorStop(1, scene.sky[2] + (n ? '66' : 'aa'));
+        g.globalCompositeOperation = 'source-atop'; g.fillStyle = mist; g.fillRect(0, 0, w + P * 2, h);
+      }
     });
-    return (lands[name] = c);
+    return (lands[name] = sheets);
   }
 
   function particles(type) {
@@ -150,7 +147,7 @@ document.querySelectorAll('[data-video]').forEach(card => {
       g.fillStyle = 'rgba(255,255,255,' + (.35 + .45 * Math.abs(Math.sin(time / 1400 + s.p))) + ')';
       g.fillRect(s.x, s.y, s.s, s.s);
     }
-    g.drawImage(land(name), 0, 0);
+    land(name).forEach((c, i) => g.drawImage(c, Math.round(-P + panX * DEPTH[i]), Math.round(panY * DEPTH[i])));
   }
   function drawSky(name, time, alpha) {
     if (alpha >= 1) return paintScene(ctx, name, time);
@@ -168,7 +165,7 @@ document.querySelectorAll('[data-video]').forEach(card => {
       s.x += s.dir * .018 * dt;
       if (s.x > w + 40) s.x = -40;
       if (s.x < -40) s.x = w + 40;
-      const y = (ground[Math.max(0, Math.min(ground.length - 1, Math.floor((s.x + 14) / 20)))] || h * .92) - 22;
+      const y = (ground[Math.max(0, Math.min(ground.length - 1, Math.floor((s.x + 14 + P) / 20)))] || h * .92) - 22;
       const step = Math.floor(time / 260 + s.p) % 2 * 3, head = s.dir > 0 ? s.x + 26 : s.x - 8;
       block(s.x + 3, y + 14, 5, 8 - step, '#3b3630'); block(s.x + 21, y + 14, 5, 5 + step, '#3b3630');
       block(s.x, y, 30, 16, '#aeb6c2'); block(s.x + 3, y - 3, 22, 4, '#c2cad4');
@@ -180,7 +177,11 @@ document.querySelectorAll('[data-video]').forEach(card => {
     changedAt = performance.now();
     if (still || !SCENES[name] || name === current) return;
     previous = current; current = name; fadeStart = null;
+    paintAccent();
   }
+  const paintAccent = () => document.documentElement.style.setProperty('--accent', ACCENT[current]);
+  paintAccent();
+  window.addEventListener('scenenext', () => setScene(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]));
   window.addEventListener('musictrack', e => setScene(BY_TRACK[e.detail]));
 
   function build() {
@@ -197,6 +198,8 @@ document.querySelectorAll('[data-video]').forEach(card => {
   function draw(time) {
     const dt = Math.min(100, time - last || 33);
     last = time;
+    panX += (aimX * (P - 10) - panX) * .06;
+    panY += (Math.min(1, scrollY / h) * h * .05 - panY) * .12;
     if (!still && time - changedAt > HOLD) setScene(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]);
     if (previous && fadeStart === null) fadeStart = time;
     const linear = previous ? Math.max(0, Math.min(1, (time - fadeStart) / FADE)) : 1;
@@ -217,6 +220,8 @@ document.querySelectorAll('[data-video]').forEach(card => {
         ctx.fillStyle = SCENES[name].cloud;
         ctx.fillRect(c.x, c.y, c.size * 6, c.size);
         ctx.fillRect(c.x + c.size, c.y - c.size * .8, c.size * 3, c.size * .8);
+        ctx.fillRect(c.x + c.size, c.y - c.size * .8, c.size * 3, 4);
+        ctx.fillRect(c.x + c.size * 4, c.y, c.size * 2, 4);
       }
     }
     ctx.globalAlpha = 1;
@@ -239,7 +244,7 @@ document.querySelectorAll('[data-video]').forEach(card => {
       });
     }
     ctx.globalAlpha = walkers;
-    if (walkers > 0) drawSheep(time, dt);
+    if (walkers > 0) { ctx.save(); ctx.translate(Math.round(panX), Math.round(panY)); drawSheep(time, dt); ctx.restore(); }
     ctx.globalAlpha = 1;
     if (previous) drawParticles(SCENES[previous].part, time, dt, 1 - mix);
     drawParticles(scene.part, time, dt, mix);

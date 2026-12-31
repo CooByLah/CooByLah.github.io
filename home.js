@@ -1,16 +1,33 @@
 // Halaman depan: bahasa, menu, gambar blok, dan formulir pesan
 {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* mode privat */ } } };
 
   // ---- alamat menu lama ----
   const OLD = { projects: 'work', resourcepacks: 'services', experience: 'about', journey: 'about', process: 'services' };
   const page = location.hash.slice(1);
   if (OLD[page]) location.replace('#' + OLD[page]);
 
+  // ---- satu halaman: #tools menampilkan alat, selain itu isi utama ----
+  const site = $('#site'), tools = $('#tools');
+  function route() {
+    const [name, tab] = location.hash.slice(1).split('/'), on = name === 'tools', changed = tools.hidden === on;
+    site.hidden = on; tools.hidden = !on;
+    $('.menu a[href="#tools"]').classList.toggle('active', on);
+    if (on && tab) $('.tabs [data-tab="' + CSS.escape(tab) + '"]')?.click();
+    if (changed) { const target = !on && name && document.getElementById(name); target ? target.scrollIntoView({ behavior: 'instant' }) : scrollTo({ top: 0, behavior: 'instant' }); }
+    dim();
+  }
+  // latar sedikit meredup saat membaca ke bawah
+  const dim = () => {
+    document.documentElement.style.setProperty('--veil', site.hidden ? .35 : Math.min(1, scrollY / innerHeight) * .5);
+    $('.top').classList.toggle('stuck', scrollY > 20 || site.hidden);
+  };
+  addEventListener('hashchange', route);
+  addEventListener('scroll', dim, { passive: true });
+  route();
+
   // ---- bahasa: teks Indonesia ada di atribut data-id ----
   const nodes = $$('[data-id]').map(el => ({ el, en: el.textContent, id: el.dataset.id }));
-  let lang = store.get('lang') === 'id' ? 'id' : 'en';
   const say = (en, id) => lang === 'id' ? id : en;
 
   const HINT = {
@@ -28,16 +45,13 @@
   const kind = () => $('[name=kind]:checked').value;
   const hint = () => { about.placeholder = say(...HINT[kind()]); };
 
-  function applyLang() {
+  function translate() {
     nodes.forEach(n => { n.el.textContent = lang === 'id' ? n.id : n.en; });
-    document.documentElement.lang = lang;
-    const b = $('.lang');
-    b.textContent = lang === 'id' ? 'EN' : 'ID';
-    b.setAttribute('aria-label', lang === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia');
+    $('.lang').setAttribute('aria-label', lang === 'id' ? 'EN, switch to English' : 'ID, ganti ke Bahasa Indonesia');
     status.textContent = '';
     hint();
   }
-  $('.lang').addEventListener('click', () => { lang = lang === 'id' ? 'en' : 'id'; store.set('lang', lang); applyLang(); });
+  addEventListener('langchange', translate);
 
   // ---- menu ponsel ----
   const menu = $('.menu'), burger = $('.burger');
@@ -76,7 +90,7 @@
     b.textContent = ok ? say('Copied', 'Tersalin') : 'CooBy';
     setTimeout(() => { b.textContent = say('Copy', 'Salin'); }, 1500);
   }));
-  applyLang();
+  translate();
 
   // ---- rekaman asli menggantikan ilustrasi ----
   $$('[data-media]').forEach(card => {
@@ -90,6 +104,12 @@
     card.querySelector('canvas').replaceWith(el);
   });
 
+  // ---- video hanya berputar saat terlihat ----
+  $$('.clip').forEach(v => {
+    if (Voxel.still) { v.controls = true; return; }
+    new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(() => { v.controls = true; }) : v.pause(); }, { threshold: .3 }).observe(v);
+  });
+
   // ---- gambar blok ----
   $$('[data-model]').forEach(c => Voxel.picture(c, SCENE[c.dataset.model]));
   const art = Voxel.morph($('#blocks'), [SCENE.web, SCENE.island]);
@@ -99,4 +119,43 @@
   const choose = n => { clearInterval(timer); show(n); };
   $$('[data-scene]').forEach(b => b.addEventListener('click', () => choose(+b.dataset.scene)));
   $('#blocks').addEventListener('click', () => choose(1 - art.current));
+
+  // ---- tombol ganti pemandangan, di samping tombol musik ----
+  const next = Object.assign(document.createElement('button'), { type: 'button', className: 'music-toggle scene', textContent: '◐' });
+  const label = () => { next.title = next.ariaLabel = say('Change the scenery', 'Ganti pemandangan'); };
+  next.addEventListener('click', () => dispatchEvent(new Event('scenenext')));
+  addEventListener('langchange', label);
+  label();
+  $('.music-row')?.append(next);
+
+  // ---- menu menandai bagian yang sedang dibaca ----
+  const parts = ['services', 'work', 'about', 'contact'].map(id => document.getElementById(id));
+  function mark() {
+    const now = site.hidden ? null : parts.filter(p => p.getBoundingClientRect().top < innerHeight * .4).pop();
+    $$('.menu a:not(.btn):not([href="#tools"])').forEach(a => a.classList.toggle('active', !!now && a.hash === '#' + now.id));
+  }
+  addEventListener('scroll', mark, { passive: true });
+  addEventListener('hashchange', mark);
+  mark();
+
+  // ---- klik gambar untuk memperbesar ----
+  const zoom = $('#zoom'), big = zoom.querySelector('img');
+  $$('.show img').forEach(img => {
+    img.classList.add('zoomable');
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    const open = () => { big.src = img.src; big.alt = img.alt; zoom.showModal(); };
+    img.addEventListener('click', open);
+    img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+  zoom.addEventListener('click', () => zoom.close());
+
+  // ---- panel muncul halus; yang sudah terlihat tidak disembunyikan ----
+  if (!Voxel.still) {
+    const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); setTimeout(() => e.target.classList.remove('rise', 'in'), 700); } }), { rootMargin: '0px 0px -6% 0px' });
+    $$('#site .panel, .plugins article, .more div').forEach(p => { if (p.getBoundingClientRect().top > innerHeight) { p.classList.add('rise'); seen.observe(p); } });
+  }
+
+  // ---- petunjuk musik pamit setelah beberapa detik ----
+  setTimeout(() => $('.music-hint')?.classList.add('gone'), 6000);
 }

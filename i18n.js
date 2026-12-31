@@ -50,7 +50,7 @@ const ID = {
   'Custom plugin':'Plugin custom','Ask for a new gameplay feature.':'Minta fitur gameplay baru.','Resource pack setup':'Pasang resource pack','Ask for item or pack integration.':'Minta integrasi item atau pack.',
   'Join our team':'Gabung tim kami','Invite me to your developer team.':'Undang saya ke tim developer.','Copy message':'Salin pesan',
   // halaman tool
-  'Config generator':'Generator config','Fill in the form, then copy the YAML into your server files. Always test on a test server first.':'Isi form, lalu salin YAML ke file servermu. Tes dulu di server percobaan.',
+  'Config generator':'Generator config','Minecraft config generator':'Generator config Minecraft','Fill in the form, then copy the YAML into your server files. Always test on a test server first.':'Isi form, lalu salin YAML ke file servermu. Tes dulu di server percobaan.',
   'MMOItems item':'Item MMOItems','MythicMobs skill':'Skill MythicMobs','Item ID':'ID item','Material':'Material','Display name':'Nama tampilan','Attack damage':'Attack damage','Attack speed':'Attack speed','Crit chance (%)':'Peluang crit (%)','Custom model data':'Custom model data','Lore (one line each)':'Lore (satu baris per baris)','Unbreakable':'Tidak bisa rusak',
   'Skill name':'Nama skill','Cooldown (seconds)':'Cooldown (detik)','Damage':'Damage','Radius (blocks)':'Radius (blok)','Particle':'Partikel','Sound':'Suara','Copy YAML':'Salin YAML','Presets:':'Contoh siap pakai:',
   "View on BuiltByBit →":"Lihat di BuiltByBit →", "More plugins":"Plugin lainnya", "Endless dungeon with 200 waves, parties, run XP and roguelike skill picks.":"Dungeon tanpa akhir 200 wave, party, Run XP, dan pilihan skill ala roguelike.", "Race system with levels 1–300, evolutions and MythicLib stats.":"Sistem ras dengan level 1–300, evolusi, dan stat MythicLib.", "Tool modules, a multitool with awakening, recycling and capsules.":"Modul alat, multitool dengan awakening, daur ulang, dan kapsul.", "A custom enchanting table interface on top of AdvancedEnchantments.":"Antarmuka enchantment table custom di atas AdvancedEnchantments.", "Drill mining with fuel, pickaxe power and ore regeneration.":"Tambang dengan drill: bahan bakar, pickaxe power, dan regenerasi ore.", "Item leveling, custom stats and element fusion for MMOItems.":"Level item, stat custom, dan fusion elemen untuk MMOItems.", "NPC merchant shops with an in-game GUI editor and multiple currencies.":"Toko NPC dengan editor GUI di game dan banyak mata uang.", "Armor wardrobe for MMOItems with anti-duplication protection.":"Lemari armor untuk MMOItems dengan perlindungan anti-dupe.", "MythicMobs mob":"Mob MythicMobs", "Nexo item":"Item Nexo", "Download":"Unduh", "Critical power (%)":"Critical power (%)", "Armor":"Armor", "Armor toughness":"Armor toughness", "Max health":"Darah maksimal", "Movement speed":"Kecepatan jalan", "Lifesteal (%)":"Lifesteal (%)", "Required level":"Level minimal", "Tier":"Tier", "Enchants (name level, one per line)":"Enchant (nama level, satu per baris)", "Ability":"Ability", "Ability trigger":"Pemicu ability", "Ability cooldown":"Cooldown ability", "Particle shape":"Bentuk partikel", "Potion effect":"Efek potion", "Effect duration (seconds)":"Durasi efek (detik)", "Burn (seconds)":"Terbakar (detik)", "Knock up":"Lempar ke atas", "Heal caster":"Heal pengguna", "Lightning":"Petir", "Message to nearby players":"Pesan ke pemain sekitar", "Mob name":"Nama mob", "Mob type":"Jenis mob", "Health":"Darah", "Boss bar":"Boss bar", "Boss bar color":"Warna boss bar", "Skill to use":"Skill yang dipakai", "Every (seconds)":"Setiap (detik)", "Texture path":"Path texture", "Parent model":"Parent model",
@@ -89,7 +89,7 @@ const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walker.nextNode()) {
   const node = walker.currentNode;
   const key = node.nodeValue.replace(/\s+/g, ' ').trim();
-  if (key && ID[key] && !node.parentElement.closest('script, textarea, pre')) texts.push({ node, en: node.nodeValue, key });
+  if (key && ID[key] && !node.parentElement.closest('script, textarea, pre, [data-id]')) texts.push({ node, en: node.nodeValue, key });
 }
 
 let lang = localStorage.getItem('lang') === 'id' ? 'id' : 'en';
@@ -101,30 +101,9 @@ function applyLang() {
   });
   document.documentElement.lang = lang;
   document.querySelector('.lang').textContent = lang === 'id' ? 'EN' : 'ID';
-  updateMail();
+  window.dispatchEvent(new Event('langchange'));
 }
 
-const TEMPLATES = {
-  plugin: {
-    en: ['Custom plugin request', 'Hi CooBy,\n\nI need a custom plugin for my server.\n\nServer version:\nFeature I want:\nBudget:\nDeadline:\n\nThanks!'],
-    id: ['Permintaan plugin custom', 'Halo CooBy,\n\nSaya butuh plugin custom untuk server saya.\n\nVersi server:\nFitur yang diinginkan:\nBudget:\nDeadline:\n\nTerima kasih!']
-  },
-  pack: {
-    en: ['Resource pack setup', 'Hi CooBy,\n\nI need help setting up resource pack content.\n\nServer version:\nPlugin (Nexo / ItemsAdder / Oraxen):\nNumber of items:\nDeadline:\n\nThanks!'],
-    id: ['Pemasangan resource pack', 'Halo CooBy,\n\nSaya butuh bantuan memasang konten resource pack.\n\nVersi server:\nPlugin (Nexo / ItemsAdder / Oraxen):\nJumlah item:\nDeadline:\n\nTerima kasih!']
-  },
-  job: {
-    en: ['Developer position', 'Hi CooBy,\n\nWe are looking for a developer for our server.\n\nServer name:\nRole:\nHours per week:\nPayment:\n\nAre you interested?'],
-    id: ['Lowongan developer', 'Halo CooBy,\n\nKami mencari developer untuk server kami.\n\nNama server:\nPosisi:\nJam per minggu:\nBayaran:\n\nApakah kamu tertarik?']
-  }
-};
-
-function updateMail() {
-  document.querySelectorAll('.tpl').forEach(card => {
-    const [subject, body] = TEMPLATES[card.dataset.tpl][lang];
-    card.querySelector('.mail').href = 'mailto:coobylah@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-  });
-}
 
 function copyText(text, button) {
   const done = () => {
@@ -145,8 +124,6 @@ function copyText(text, button) {
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
 
-document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, b)));
-document.querySelectorAll('.copymsg').forEach(b => b.addEventListener('click', () => copyText(TEMPLATES[b.closest('.tpl').dataset.tpl][lang][1], b)));
 document.querySelector('.lang').addEventListener('click', () => {
   lang = lang === 'id' ? 'en' : 'id';
   localStorage.setItem('lang', lang);

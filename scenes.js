@@ -18,14 +18,6 @@ const SCENE = (() => {
     box(x + 3, y, z + 2, 1, 2, 2, '#c9ab8d');
     box(x + 3, y, z + 3, 1, 2, 1, coat);
   };
-  const person = (box, x, y, z, shirt) => {
-    box(x, y, z, 1, 1, 2, NAVY); box(x + 2, y, z, 1, 1, 2, NAVY); box(x + 1, y, z, 1, 1, 2, '#21385a');
-    box(x, y, z + 2, 3, 1, 3, shirt);
-    box(x - 1, y, z + 2, 1, 1, 3, '#dba67c'); box(x + 3, y, z + 2, 1, 1, 3, '#dba67c');
-    box(x, y - 1, z + 5, 3, 3, 3, '#e5b48b');
-    box(x, y - 1, z + 7, 3, 3, 1, '#5b3a22'); box(x, y - 1, z + 6, 3, 1, 1, '#5b3a22');
-    box(x, y + 1, z + 6, 1, 1, 1, INK); box(x + 2, y + 1, z + 6, 1, 1, 1, INK);
-  };
 
   // jendela browser dan ponsel yang berdiri di atas meja
   const web = model(box => {
@@ -73,12 +65,6 @@ const SCENE = (() => {
     [6, 7, 9, 10, 11].forEach((x, n) => { for (let y = 1; y < 9; y++) { const h = 1 + (x + y) % 3; box(x, y, 1, 1, 1, h, n < 2 ? '#e8c24a' : LEAF2); if (n > 2 && y % 2) box(x, y, h, 1, 1, 1, '#e2513f'); } });
     tree(box, 2, 4, 1, 4, '#f08a3c');
   });
-  const workers = model(box => {
-    box(0, 0, 0, 13, 7, 1, STONE); box(0, 0, -1, 13, 7, 1, '#7d858e');
-    person(box, 2, 4, 1, CYAN);
-    box(6, 4, 4, 1, 1, 1, WOOD); box(7, 4, 5, 1, 1, 1, WOOD); box(8, 4, 6, 1, 1, 1, WOOD); box(7, 4, 7, 1, 1, 1, '#dfe7ec'); box(8, 4, 7, 1, 1, 1, '#dfe7ec'); box(9, 4, 6, 1, 1, 1, '#dfe7ec'); box(9, 4, 5, 1, 1, 1, '#dfe7ec');
-    box(8, 0, 1, 5, 3, 4, check(STONE, '#7d858e')); box(9, 2, 2, 1, 1, 1, AMBER); box(11, 2, 3, 1, 1, 1, CYAN); box(12, 1, 1, 1, 1, 1, AMBER); box(10, 1, 4, 1, 1, 1, CYAN);
-  });
   const ranch = model(box => {
     box(0, 0, 0, 13, 10, 1, check(GRASS, GRASS2)); box(0, 0, -1, 13, 10, 1, DIRT);
     for (let x = 0; x < 13; x += 3) box(x, 0, 1, 1, 1, 3, WOOD); box(0, 0, 3, 13, 1, 1, '#83592f');
@@ -90,17 +76,6 @@ const SCENE = (() => {
     box(1, 1, 1, 6, 4, 7, '#5f7285'); box(2, 4, 2, 4, 1, 5, '#8194a6'); box(3, 5, 4, 2, 1, 1, AMBER); box(4, 5, 3, 1, 1, 3, AMBER);
     [[8, 1, 5], [10, 2, 3], [8, 4, 2], [10, 5, 4], [7, 7, 1], [4, 7, 2]].forEach(([x, y, h]) => box(x, y, 1, 2, 2, h, (a, b, z) => z % 2 ? '#f6c04d' : '#dc9a2c'));
   });
-  const pets = model(box => {
-    box(0, 0, 0, 12, 9, 1, check(GRASS, GRASS2)); box(0, 0, -1, 12, 9, 1, DIRT);
-    // rubah
-    box(1, 2, 1, 1, 1, 1, INK); box(4, 2, 1, 1, 1, 1, INK); box(1, 4, 1, 1, 1, 1, INK); box(4, 4, 1, 1, 1, 1, INK);
-    box(1, 2, 2, 4, 3, 2, '#e8863a'); box(1, 5, 2, 4, 3, 3, '#e8863a'); box(1, 7, 2, 4, 1, 1, WHITE); box(2, 8, 2, 2, 1, 1, WHITE);
-    box(1, 7, 3, 1, 1, 1, INK); box(4, 7, 3, 1, 1, 1, INK); box(1, 6, 5, 1, 1, 1, INK); box(4, 6, 5, 1, 1, 1, INK);
-    box(2, 0, 3, 2, 2, 2, '#e8863a'); box(2, 0, 5, 2, 1, 1, WHITE);
-    // kelinci air
-    box(7, 3, 1, 4, 3, 3, '#7fd6ea'); box(7, 6, 2, 4, 1, 2, '#a9e4f1'); box(7, 6, 3, 1, 1, 1, INK); box(10, 6, 3, 1, 1, 1, INK);
-    box(7, 4, 4, 1, 1, 3, '#7fd6ea'); box(10, 4, 4, 1, 1, 3, '#7fd6ea');
-  });
 
-  return { web, island, harvest, workers, ranch, banker, pets };
+  return { web, island, harvest, ranch, banker };
 })();
