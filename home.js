@@ -86,7 +86,7 @@
     say('Hi CooBy,', 'Halo CooBy,'), '',
     say('I need: ', 'Saya butuh: ') + say(...TITLE[kind()]),
     about.value.trim() || say('Details: ', 'Detail: '), '',
-    'Budget: ' + budget.value.trim(),
+    'Budget (USD): ' + budget.value.trim(),
     say('Deadline: ', 'Target selesai: ') + when.value.trim()
   ].join('\n');
   async function copy(text, done) {
