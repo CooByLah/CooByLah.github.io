@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found - CooByLah</title>
+  <script>
+    // alamat seperti /tools/rgb dibuka lewat halaman utama
+    const path = location.pathname.replace(/^\/|\/$/g, '');
+    if (/^(services|work|about|contact|tools)(\/|$)/.test(path)) location.replace('/#' + path);
+  </script>
+  <style>
+    html { height: 100%; background: #0b1426; color: #f2f7fc; font: 1.1rem/1.5 system-ui, sans-serif; }
+    body { display: grid; place-content: center; min-height: 90%; margin: 0; padding: 24px; text-align: center; }
+    a { color: #6fd3ea; }
+  </style>
+</head>
+<body><h1>Page not found</h1><p><a href="/">Back to coob.dev</a></p></body>
+</html>

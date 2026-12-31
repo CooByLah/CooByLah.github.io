@@ -479,7 +479,7 @@ const rgbPanel = document.querySelector('.rgbtool');
 for (const [key, tool] of [...Object.entries(TOOLS), ['rgb', { title: 'RGB gradient' }], ['reference', { title: 'Reference' }]]) {
   const button = el('button', { type: 'button', className: 'btn', textContent: tool.title });
   button.dataset.tab = key;
-  button.addEventListener('click', () => { tab = key; history.replaceState(null, '', '#tools/' + key); select(); });
+  button.addEventListener('click', () => { tab = key; history.replaceState(null, '', (location.protocol === 'file:' ? '#' : '/') + 'tools/' + key); select(); });
   tabs.append(button);
   if (!tool.fields) continue;
   const grid = el('div', { className: 'fields' }, ...tool.fields.map(field));

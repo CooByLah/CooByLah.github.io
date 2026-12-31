@@ -2,15 +2,21 @@
 {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
-  // ---- alamat menu lama ----
-  const OLD = { projects: 'work', resourcepacks: 'services', experience: 'about', journey: 'about', process: 'services' };
-  const page = location.hash.slice(1);
-  if (OLD[page]) location.replace('#' + OLD[page]);
+  // ---- alamat: /services di website, #services saat file dibuka langsung dari komputer ----
+  const OLD = { projects: 'work', resourcepacks: 'services', experience: 'about', journey: 'about', process: 'services', home: '', main: '' };
+  const clean = location.protocol !== 'file:';
+  const here = () => location.hash.slice(1) || (clean ? location.pathname.replace(/^\/(index\.html)?|\/$/g, '') : '');
+  const now = OLD[here()] ?? here();
+  if (clean) {
+    // gambar dan berkas tetap dicari dari halaman utama walau alamatnya /tools/rgb
+    document.head.prepend(Object.assign(document.createElement('base'), { href: '/' }));
+    history.replaceState(null, '', '/' + now);
+  } else if (OLD[here()]) location.replace('#' + now);
 
-  // ---- satu halaman: #tools menampilkan alat, selain itu isi utama ----
+  // ---- satu halaman: tools menampilkan alat, selain itu isi utama ----
   const site = $('#site'), tools = $('#tools');
   function route() {
-    const [name, tab] = location.hash.slice(1).split('/'), on = name === 'tools', changed = tools.hidden === on;
+    const [name, tab] = here().split('/'), on = name === 'tools', changed = tools.hidden === on;
     site.hidden = on; tools.hidden = !on;
     $('.menu a[href="#tools"]').classList.toggle('active', on);
     if (on && tab) $('.tabs [data-tab="' + CSS.escape(tab) + '"]')?.click();
@@ -22,9 +28,25 @@
     document.documentElement.style.setProperty('--veil', site.hidden ? .35 : Math.min(1, scrollY / innerHeight) * .5);
     $('.top').classList.toggle('stuck', scrollY > 20 || site.hidden);
   };
-  addEventListener('hashchange', route);
+  addEventListener(clean ? 'popstate' : 'hashchange', route);
   addEventListener('scroll', dim, { passive: true });
   route();
+  if (clean) {
+    if (!site.hidden && now) document.getElementById(now)?.scrollIntoView({ behavior: 'instant' });
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const id = a.getAttribute('href').slice(1);
+      if (id === 'main') { const m = document.getElementById('main'); m.tabIndex = -1; m.focus(); return; }
+      const to = '/' + (id === 'home' ? '' : id), moved = site.hidden !== (id === 'tools');
+      if (location.pathname !== to) history.pushState(null, '', to);
+      route();
+      if (id === 'home') scrollTo({ top: 0 });
+      else if (id !== 'tools' && !moved) document.getElementById(id)?.scrollIntoView();
+      mark();
+    });
+  }
 
   // ---- bahasa: teks Indonesia ada di atribut data-id ----
   const nodes = $$('[data-id]').map(el => ({ el, en: el.textContent, id: el.dataset.id }));
@@ -135,7 +157,7 @@
     $$('.menu a:not(.btn):not([href="#tools"])').forEach(a => a.classList.toggle('active', !!now && a.hash === '#' + now.id));
   }
   addEventListener('scroll', mark, { passive: true });
-  addEventListener('hashchange', mark);
+  addEventListener(clean ? 'popstate' : 'hashchange', mark);
   mark();
 
   // ---- klik gambar untuk memperbesar ----
